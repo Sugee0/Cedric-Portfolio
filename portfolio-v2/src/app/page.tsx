@@ -33,17 +33,17 @@ const coursework = {
   ],
 };
 
-const contact = "mailto:cedricdelacruz00@gmail.com";
+const email = "cedricdelacruz00@gmail.com";
 const container = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
 export default function Home() {
   return (
     <>
-      <header id="top" className="border-b border-border">
+      <header id="top" tabIndex={-1} className="border-b border-border">
         <div className={container + " flex flex-wrap items-center justify-between gap-x-4 py-3"}>
           <a href="#top" className="inline-flex min-h-11 items-center font-semibold">Cedric<span className="text-accent">.</span></a>
           <nav aria-label="Main navigation" className="flex text-sm text-muted">
-            {[["Work", "#work"], ["About", "#about"], ["Contact", contact]].map(([label, href]) => (
+            {[["Work", "#work"], ["About", "#about"], ["Contact", "#contact"]].map(([label, href]) => (
               <a key={label} href={href} className="inline-flex min-h-11 items-center px-2 hover:text-foreground sm:px-4">{label}</a>
             ))}
           </nav>
@@ -59,7 +59,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <a href="#work" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-background hover:underline">View my work</a>
-              <a href={contact} className="inline-flex min-h-11 items-center rounded-lg border border-muted px-5 hover:underline">Email me</a>
+              <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center rounded-lg border border-muted px-5 hover:underline">Email me</a>
             </div>
           </div>
           <picture>
@@ -126,7 +126,20 @@ export default function Home() {
             ))}
           </div>
         </section>
+        <section aria-labelledby="contact" className="border-t border-border py-16 md:py-24">
+          <h2 id="contact" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Contact</h2>
+          <div className="mt-6 flex flex-wrap gap-x-6">
+            <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{email}</a>
+            <a href="https://github.com/Sugee0" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">GitHub profile</a>
+          </div>
+        </section>
       </main>
+      <footer className="border-t border-border">
+        <div className={container + " flex flex-wrap items-center justify-between gap-x-6 py-4 text-sm text-muted"}>
+          <p>© Cedric Joseph Dela Cruz</p>
+          <a href="#top" className="inline-flex min-h-11 items-center underline underline-offset-4">Back to top</a>
+        </div>
+      </footer>
     </>
   );
 }

@@ -53,27 +53,29 @@ export default function Home() {
         </div>
       </header>
       <main id="main" tabIndex={-1} className={container}>
-        <section aria-label="Introduction" className="grid items-center gap-6 py-10 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-8 lg:py-24">
+        <section aria-label="Introduction" className="hero grid items-center gap-6 py-10 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-8 lg:py-24">
           <div>
-            <p className="mb-4 font-mono text-sm text-accent">Aspiring developer &amp; traditional artist</p>
-            <h1 className="hero-name text-[clamp(2.9rem,7vw,6rem)] font-bold leading-[1.02] tracking-[-0.045em]">Cedric Joseph<br /><span className="font-normal italic text-accent">Dela Cruz</span></h1>
-            <p className="mt-6 max-w-md text-lg text-muted">
+            <p className="hero-role mb-5 font-mono text-sm">Aspiring developer &amp; traditional artist</p>
+            <h1 className="hero-name">Cedric Joseph<br /><span className="surname">Dela Cruz</span></h1>
+            <p className="mt-6 max-w-md text-lg">
               I’m a Computer Science student. My projects range from a Python library catalog to an interactive sales dashboard.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <a href="#work" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-background hover:underline">View my work</a>
-              <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center rounded-lg border border-muted px-5 hover:underline">Email me</a>
+              <a href="#work" className="hero-action inline-flex min-h-11 items-center gap-4 px-5 font-bold hover:underline">View my work</a>
+              <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center border border-current px-5 hover:underline">Email me</a>
             </div>
           </div>
-          <div className="portrait-frame">
-            <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt="Portrait of Cedric Joseph Dela Cruz" />
+          <div className="portrait-stage">
+            <div className="portrait-frame">
+              <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt="Portrait of Cedric Joseph Dela Cruz" />
+            </div>
           </div>
         </section>
         <section aria-labelledby="work" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="work" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Selected work</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
             {projects.map((project) => (
-              <article key={project.url} className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
+              <article key={project.url} className="project-card flex flex-col overflow-hidden border border-border bg-surface">
                 <a href={project.image} aria-label={`Open full-size screenshot of ${project.title}`} className={`project-preview ${project.previewClass} relative block overflow-hidden border-b border-border focus-visible:-outline-offset-4`}>
                   <Image src={project.image} alt={project.alt} fill unoptimized className="object-contain" />
                   <span aria-hidden="true" className="absolute bottom-2 right-2 rounded bg-background px-2 py-1 text-xs text-foreground">Full size ↗</span>

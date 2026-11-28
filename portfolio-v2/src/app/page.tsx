@@ -64,7 +64,7 @@ export default function Home() {
             </div>
           </div>
           <div className="portrait-frame">
-            <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt="Portrait of Cedric Joseph Dela Cruz" className="block aspect-square w-full object-contain" />
+            <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt="Portrait of Cedric Joseph Dela Cruz" />
           </div>
         </section>
         <section aria-labelledby="work" className="border-t border-border py-10 sm:py-14 lg:py-20">

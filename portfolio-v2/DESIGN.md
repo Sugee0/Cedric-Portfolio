@@ -1,10 +1,10 @@
 # Portfolio V2 design system
 
 ## Direction
-Dark editorial portfolio, restrained indigo accent, original artwork when available. Use actual project screenshots and avoid fabricated achievements.
+Print-inspired portfolio with a full-width cobalt introduction, lemon highlights, a monochrome portrait, and warm paper project surfaces. Use actual project screenshots and avoid fabricated achievements.
 
 ## Tokens
-Use Tailwind utilities backed by globals.css: background, surface, foreground, muted, accent and border. Border is decorative; interactive outlines must use accent or another sufficiently contrasting color. Use dark text on filled accent buttons. System sans and monospace fonts avoid a network dependency.
+Use Tailwind utilities backed by globals.css: background, surface, foreground, muted, accent and border. Border is decorative; interactive outlines must use accent or another sufficiently contrasting color. Use dark text on the lemon hero button and a white focus ring against cobalt. System sans and monospace fonts avoid a network dependency.
 
 ## Layout
 Mobile-first, single column by default; two columns at md for project cards. Use max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 for content. Section spacing py-16 md:py-24. Use rounded-xl for cards, rounded-lg for buttons, consistent gap-4 or gap-6. Headings text-4xl md:text-6xl for hero, text-2xl md:text-3xl for sections. Use readable body copy and short line lengths.

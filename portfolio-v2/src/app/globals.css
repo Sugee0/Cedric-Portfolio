@@ -45,14 +45,22 @@ body {
 .skip-link:focus { transform: translateY(0); }
 
 .portrait-frame {
-  width: min(100%, 18rem);
+  width: min(100%, 16rem);
   justify-self: center;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
+  padding: 0.5rem;
   border: 1px solid var(--color-border);
-  border-radius: 50% 50% 0.75rem 0.75rem;
-  overflow: hidden;
-  background: radial-gradient(ellipse at bottom, #393554, var(--color-surface) 75%);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 4px 4px 0 var(--color-accent);
 }
+
+.portrait-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
 @media (min-width: 40rem) {
-  .portrait-frame { width: min(100%, 23rem); justify-self: end; }
+  .portrait-frame { width: min(100%, 20rem); justify-self: end; }
 }

@@ -5,6 +5,7 @@ const projects = [
     title: "Library Management System",
     description: "A Python application for adding, finding, updating, and removing books from a library catalog.",
     image: "/library.webp",
+    previewClass: "library-preview",
     alt: "Library menu with options to add, delete, list, and update books",
     url: "https://github.com/Sugee0/Library-Management",
   },
@@ -12,6 +13,7 @@ const projects = [
     title: "E-commerce Sales Dashboard",
     description: "I cleaned the data for this SQL and Power BI project exploring sales trends, payment methods, and customer ratings.",
     image: "/analytics.webp",
+    previewClass: "dashboard-preview",
     alt: "Sales dashboard showing order trends, payment types, and product ratings",
     url: "https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302",
   },
@@ -54,7 +56,7 @@ export default function Home() {
         <section aria-label="Introduction" className="grid items-center gap-6 py-10 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-8 lg:py-24">
           <div>
             <p className="mb-4 font-mono text-sm text-accent">Aspiring developer &amp; traditional artist</p>
-            <h1 className="text-[clamp(2.65rem,6.4vw,5rem)] font-bold leading-[1.02] tracking-[-0.045em]">Cedric Joseph<br /><span className="text-accent">Dela Cruz</span></h1>
+            <h1 className="hero-name text-[clamp(2.9rem,7vw,6rem)] font-bold leading-[1.02] tracking-[-0.045em]">Cedric Joseph<br /><span className="font-normal italic text-accent">Dela Cruz</span></h1>
             <p className="mt-6 max-w-md text-lg text-muted">
               I’m a Computer Science student. My projects range from a Python library catalog to an interactive sales dashboard.
             </p>
@@ -69,10 +71,10 @@ export default function Home() {
         </section>
         <section aria-labelledby="work" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="work" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Selected work</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
             {projects.map((project) => (
               <article key={project.url} className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
-                <a href={project.image} aria-label={`Open full-size screenshot of ${project.title}`} className="relative block aspect-video border-b border-border focus-visible:-outline-offset-4">
+                <a href={project.image} aria-label={`Open full-size screenshot of ${project.title}`} className={`project-preview ${project.previewClass} relative block overflow-hidden border-b border-border focus-visible:-outline-offset-4`}>
                   <Image src={project.image} alt={project.alt} fill unoptimized className="object-contain" />
                   <span aria-hidden="true" className="absolute bottom-2 right-2 rounded bg-background px-2 py-1 text-xs text-foreground">Full size ↗</span>
                 </a>
@@ -111,22 +113,25 @@ export default function Home() {
         </section>
         <section aria-labelledby="academic" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="academic" className="text-2xl font-semibold md:text-3xl">Academic work</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {Object.entries(coursework).map(([term, assignments]) => (
-              <div key={term}>
-                <h3 className="mb-2 text-xl font-semibold">{term}</h3>
-                <ul className="divide-y divide-border">
-                  {assignments.map(([title, path]) => (
-                    <li key={path}>
-                      <a href={archive + encodeURI(path)} className="flex min-h-11 items-center py-2 text-accent underline underline-offset-4">
-                        {title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <details className="mt-5 rounded-xl border border-border bg-surface px-5">
+            <summary className="cursor-pointer py-4 font-semibold">Browse coursework</summary>
+            <div className="grid gap-6 border-t border-border py-5 md:grid-cols-2">
+              {Object.entries(coursework).map(([term, assignments]) => (
+                <div key={term}>
+                  <h3 className="mb-2 text-xl font-semibold">{term}</h3>
+                  <ul className="divide-y divide-border">
+                    {assignments.map(([title, path]) => (
+                      <li key={path}>
+                        <a href={archive + encodeURI(path)} className="flex min-h-11 items-center py-2 text-accent underline underline-offset-4">
+                          {title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </details>
         </section>
         <section aria-labelledby="contact" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="contact" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Contact</h2>

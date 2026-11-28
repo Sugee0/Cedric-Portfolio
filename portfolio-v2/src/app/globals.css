@@ -64,3 +64,28 @@ body {
 @media (min-width: 40rem) {
   .portrait-frame { width: min(100%, 20rem); justify-self: end; }
 }
+
+.hero-name {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.project-preview {
+  height: clamp(14rem, 30vw, 22rem);
+}
+
+.library-preview {
+  background: #141821;
+}
+
+.library-preview img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.dashboard-preview {
+  background: #10131a;
+}
+
+@media (max-width: 47.99rem) {
+  .dashboard-preview { height: auto; aspect-ratio: 907 / 516; }
+}

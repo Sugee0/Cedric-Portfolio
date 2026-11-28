@@ -37,8 +37,8 @@ export default function Home() {
           <div>
             <p className="mb-4 font-mono text-sm text-accent">Aspiring developer &amp; traditional artist</p>
             <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-6xl">Cedric Joseph<br />Dela Cruz</h1>
-            <p id="about" tabIndex={-1} className="mt-6 max-w-md text-lg text-muted">
-              I study Computer Science at City College of Angeles. I enjoy drawing and turning ideas into working software, like my library management project.
+            <p className="mt-6 max-w-md text-lg text-muted">
+              I’m a Computer Science student. My projects range from a Python library catalog to an interactive sales dashboard.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <a href="#work" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-background hover:underline">View my work</a>
@@ -82,6 +82,13 @@ export default function Home() {
               </div>
             ))}
           </dl>
+        </section>
+        <section aria-labelledby="about" className="grid gap-6 border-t border-border py-16 md:grid-cols-[1fr_2fr] md:py-24">
+          <h2 id="about" tabIndex={-1} className="self-start text-2xl font-semibold md:text-3xl">About me</h2>
+          <div className="max-w-prose space-y-4 text-lg text-muted">
+            <p>I’m studying for a BS in Computer Science at City College of Angeles. What I enjoy most about coding is figuring out how to turn an idea into something someone can use.</p>
+            <p>Outside the classroom, I draw by hand and make digital art.</p>
+          </div>
         </section>
       </main>
     </>

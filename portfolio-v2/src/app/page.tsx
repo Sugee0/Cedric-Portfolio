@@ -10,7 +10,7 @@ const projects = [
   },
   {
     title: "E-commerce Sales Dashboard",
-    description: "A SQL and Power BI project exploring sales trends, payment methods, and customer ratings.",
+    description: "I cleaned the data for this SQL and Power BI project exploring sales trends, payment methods, and customer ratings.",
     image: "/analytics.webp",
     alt: "Sales dashboard showing order trends, payment types, and product ratings",
     url: "https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302",

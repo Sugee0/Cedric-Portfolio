@@ -16,6 +16,23 @@ const projects = [
     url: "https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302",
   },
 ];
+const archive = "https://github.com/Sugee0/Cedric-Portfolio/tree/main/";
+const coursework = {
+  Midterms: [
+    ["Data cleaning and modeling", "Midterm Task/Midterm Task 1"],
+    ["Bike sales pivot tables", "Midterm Task/Midterm Task 2"],
+    ["Normalizing student data", "Midterm Task/Midterm Task 3"],
+  ],
+  Finals: [
+    ["Data preparation with SQL", "Final Task/Finals Task 01"],
+    ["Data analytics and SQL essay", "Final Task/Final Task 1"],
+    ["Exploring airline data in Power BI", "Final Task/Final Task 2"],
+    ["Time intelligence in Power BI", "Final Task/Final Task 3"],
+    ["Designing interactive reports", "Final Task/Final Task 4"],
+    ["E-commerce sales dashboard screenshot", "Final Task/Final Project"],
+  ],
+};
+
 const contact = "mailto:cedricdelacruz00@gmail.com";
 const container = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
@@ -88,6 +105,25 @@ export default function Home() {
           <div className="max-w-prose space-y-4 text-lg text-muted">
             <p>I’m studying for a BS in Computer Science at City College of Angeles. What I enjoy most about coding is figuring out how to turn an idea into something someone can use.</p>
             <p>Outside the classroom, I draw by hand and make digital art.</p>
+          </div>
+        </section>
+        <section aria-labelledby="academic" className="border-t border-border py-16 md:py-24">
+          <h2 id="academic" className="text-2xl font-semibold md:text-3xl">Academic work</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {Object.entries(coursework).map(([term, assignments]) => (
+              <div key={term}>
+                <h3 className="mb-2 text-xl font-semibold">{term}</h3>
+                <ul className="divide-y divide-border">
+                  {assignments.map(([title, path]) => (
+                    <li key={path}>
+                      <a href={archive + encodeURI(path)} className="flex min-h-11 items-center py-2 text-accent underline underline-offset-4">
+                        {title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
       </main>

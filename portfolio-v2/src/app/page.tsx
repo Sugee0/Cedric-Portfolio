@@ -68,6 +68,21 @@ export default function Home() {
             ))}
           </div>
         </section>
+        <section aria-labelledby="stack" className="border-t border-border py-16 md:py-24">
+          <h2 id="stack" className="text-2xl font-semibold md:text-3xl">Tech stack</h2>
+          <dl className="mt-8 grid gap-6 md:grid-cols-3">
+            {[
+              ["Web development", "HTML, CSS, JavaScript"],
+              ["Programming", "Python"],
+              ["Data analytics", "SQL, Excel, Power BI"],
+            ].map(([category, tools]) => (
+              <div key={category} className="border-l-2 border-accent pl-4">
+                <dt className="font-semibold">{category}</dt>
+                <dd className="mt-1 text-muted">{tools}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </main>
     </>
   );

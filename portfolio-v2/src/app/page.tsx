@@ -1,4 +1,21 @@
-const work = "https://github.com/Sugee0/Library-Management";
+import Image from "next/image";
+
+const projects = [
+  {
+    title: "Library Management System",
+    description: "A Python application for adding, finding, updating, and removing books from a library catalog.",
+    image: "/library.webp",
+    alt: "Library menu with options to add, delete, list, and update books",
+    url: "https://github.com/Sugee0/Library-Management",
+  },
+  {
+    title: "E-commerce Sales Dashboard",
+    description: "A SQL and Power BI project exploring sales trends, payment methods, and customer ratings.",
+    image: "/analytics.webp",
+    alt: "Sales dashboard showing order trends, payment types, and product ratings",
+    url: "https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302",
+  },
+];
 const contact = "mailto:cedricdelacruz00@gmail.com";
 const container = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
@@ -9,27 +26,48 @@ export default function Home() {
         <div className={container + " flex flex-wrap items-center justify-between gap-x-4 py-3"}>
           <a href="#top" className="inline-flex min-h-11 items-center font-semibold">Cedric<span className="text-accent">.</span></a>
           <nav aria-label="Main navigation" className="flex text-sm text-muted">
-            {[["Work", work], ["About", "#about"], ["Contact", contact]].map(([label, href]) => (
+            {[["Work", "#work"], ["About", "#about"], ["Contact", contact]].map(([label, href]) => (
               <a key={label} href={href} className="inline-flex min-h-11 items-center px-2 hover:text-foreground sm:px-4">{label}</a>
             ))}
           </nav>
         </div>
       </header>
-      <main className={container + " grid items-center gap-10 py-16 md:grid-cols-[3fr_2fr] md:py-24"}>
-        <div>
-          <p className="mb-4 font-mono text-sm text-accent">Aspiring developer &amp; traditional artist</p>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-6xl">Cedric Joseph<br />Dela Cruz</h1>
-          <p id="about" tabIndex={-1} className="mt-6 max-w-md text-lg text-muted">
-            I study Computer Science at City College of Angeles. I enjoy drawing and turning ideas into working software, like my library management project.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <a href={work} className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-background hover:underline">View my project</a>
-            <a href={contact} className="inline-flex min-h-11 items-center rounded-lg border border-muted px-5 hover:underline">Email me</a>
+      <main className={container}>
+        <section aria-label="Introduction" className="grid items-center gap-10 py-16 md:grid-cols-[3fr_2fr] md:py-24">
+          <div>
+            <p className="mb-4 font-mono text-sm text-accent">Aspiring developer &amp; traditional artist</p>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-6xl">Cedric Joseph<br />Dela Cruz</h1>
+            <p id="about" tabIndex={-1} className="mt-6 max-w-md text-lg text-muted">
+              I study Computer Science at City College of Angeles. I enjoy drawing and turning ideas into working software, like my library management project.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <a href="#work" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-background hover:underline">View my work</a>
+              <a href={contact} className="inline-flex min-h-11 items-center rounded-lg border border-muted px-5 hover:underline">Email me</a>
+            </div>
           </div>
-        </div>
-        <picture>
-          <img src="/cedric.webp" width="600" height="600" alt="Portrait of Cedric Joseph Dela Cruz" className="aspect-square w-full max-w-sm rounded-xl bg-surface object-contain" />
-        </picture>
+          <picture>
+            <img src="/cedric.webp" width="600" height="600" alt="Portrait of Cedric Joseph Dela Cruz" className="aspect-square w-full max-w-sm rounded-xl bg-surface object-contain" />
+          </picture>
+        </section>
+        <section aria-labelledby="work" className="border-t border-border py-16 md:py-24">
+          <h2 id="work" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Selected work</h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {projects.map((project) => (
+              <article key={project.url} className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
+                <div className="relative aspect-video border-b border-border">
+                  <Image src={project.image} alt={project.alt} fill unoptimized className="object-contain" />
+                </div>
+                <div className="flex grow flex-col items-start gap-3 p-6">
+                  <h3 className="text-xl font-semibold">{project.title}</h3>
+                  <p className="text-muted">{project.description}</p>
+                  <a href={project.url} className="mt-auto inline-flex min-h-11 items-center text-accent underline underline-offset-4">
+                    View source<span className="sr-only"> for {project.title}</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       </main>
     </>
   );

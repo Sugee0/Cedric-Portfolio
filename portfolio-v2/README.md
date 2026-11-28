@@ -21,6 +21,6 @@ npm run typecheck
 npm run build
 ```
 
-Phase 2 intentionally contains only a minimal route and design tokens. No contact integration, database, animation library, or production UI yet. System fonts are used until the design phase.
+The homepage features a Python library catalog and a collaborative sales dashboard, with screenshots, source links, academic coursework, and contact details. The visual guidelines are in DESIGN.md.
 
 For future hosting, set the application root directory to portfolio-v2. Do not replace the existing academic site until reviewed.

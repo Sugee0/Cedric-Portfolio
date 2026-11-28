@@ -71,9 +71,10 @@ export default function Home() {
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {projects.map((project) => (
               <article key={project.url} className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
-                <div className="relative aspect-video border-b border-border">
+                <a href={project.image} aria-label={`Open full-size screenshot of ${project.title}`} className="relative block aspect-video border-b border-border focus-visible:-outline-offset-4">
                   <Image src={project.image} alt={project.alt} fill unoptimized className="object-contain" />
-                </div>
+                  <span aria-hidden="true" className="absolute bottom-2 right-2 rounded bg-background px-2 py-1 text-xs text-foreground">Full size ↗</span>
+                </a>
                 <div className="flex grow flex-col items-start gap-3 p-6">
                   <h3 className="text-xl font-semibold">{project.title}</h3>
                   <p className="text-muted">{project.description}</p>

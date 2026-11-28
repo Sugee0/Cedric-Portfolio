@@ -24,4 +24,4 @@ Do not add a resume link until an actual resume is supplied. No fabricated avail
 Native links and buttons, visible focus, semantic landmarks, descriptive image alt text, minimum 44px touch targets, no hover-only information. Respect reduced-motion preference. Check at 320px, 768px and 1440px. Avoid decorative animation until a need exists.
 
 ## Scope
-Phase 3 defines tokens and layout. Production sections and contact integration belong to later phases. The existing placeholder route stays unchanged.
+The homepage implements the sections above in src/app/page.tsx. Project screenshots live in public/. The contact links open an email draft or the GitHub profile.

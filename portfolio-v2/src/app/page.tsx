@@ -39,21 +39,22 @@ const container = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 export default function Home() {
   return (
     <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <header id="top" tabIndex={-1} className="border-b border-border">
         <div className={container + " flex flex-wrap items-center justify-between gap-x-4 py-3"}>
           <a href="#top" className="inline-flex min-h-11 items-center font-semibold">Cedric<span className="text-accent">.</span></a>
-          <nav aria-label="Main navigation" className="flex text-sm text-muted">
+          <nav aria-label="Main navigation" className="flex flex-wrap gap-2 text-sm text-muted">
             {[["Work", "#work"], ["About", "#about"], ["Contact", "#contact"]].map(([label, href]) => (
               <a key={label} href={href} className="inline-flex min-h-11 items-center px-2 hover:text-foreground sm:px-4">{label}</a>
             ))}
           </nav>
         </div>
       </header>
-      <main className={container}>
-        <section aria-label="Introduction" className="grid items-center gap-10 py-16 md:grid-cols-[3fr_2fr] md:py-24">
+      <main id="main" tabIndex={-1} className={container}>
+        <section aria-label="Introduction" className="grid items-center gap-6 py-10 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-8 lg:py-24">
           <div>
             <p className="mb-4 font-mono text-sm text-accent">Aspiring developer &amp; traditional artist</p>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-6xl">Cedric Joseph<br />Dela Cruz</h1>
+            <h1 className="text-[clamp(2.65rem,6.4vw,5rem)] font-bold leading-[1.02] tracking-[-0.045em]">Cedric Joseph<br /><span className="text-accent">Dela Cruz</span></h1>
             <p className="mt-6 max-w-md text-lg text-muted">
               I’m a Computer Science student. My projects range from a Python library catalog to an interactive sales dashboard.
             </p>
@@ -62,11 +63,11 @@ export default function Home() {
               <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center rounded-lg border border-muted px-5 hover:underline">Email me</a>
             </div>
           </div>
-          <picture>
-            <img src="/cedric.webp" width="600" height="600" alt="Portrait of Cedric Joseph Dela Cruz" className="aspect-square w-full max-w-sm rounded-xl bg-surface object-contain" />
-          </picture>
+          <div className="portrait-frame">
+            <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt="Portrait of Cedric Joseph Dela Cruz" className="block aspect-square w-full object-contain" />
+          </div>
         </section>
-        <section aria-labelledby="work" className="border-t border-border py-16 md:py-24">
+        <section aria-labelledby="work" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="work" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Selected work</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {projects.map((project) => (
@@ -75,8 +76,8 @@ export default function Home() {
                   <Image src={project.image} alt={project.alt} fill unoptimized className="object-contain" />
                   <span aria-hidden="true" className="absolute bottom-2 right-2 rounded bg-background px-2 py-1 text-xs text-foreground">Full size ↗</span>
                 </a>
-                <div className="flex grow flex-col items-start gap-3 p-6">
-                  <h3 className="text-xl font-semibold">{project.title}</h3>
+                <div className="flex grow flex-col items-start gap-3 p-4 sm:p-6">
+                  <h3 className="text-balance text-2xl font-semibold leading-tight tracking-tight">{project.title}</h3>
                   <p className="text-muted">{project.description}</p>
                   <a href={project.url} className="mt-auto inline-flex min-h-11 items-center text-accent underline underline-offset-4">
                     View source<span className="sr-only"> for {project.title}</span>
@@ -86,7 +87,7 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <section aria-labelledby="stack" className="border-t border-border py-16 md:py-24">
+        <section aria-labelledby="stack" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="stack" className="text-2xl font-semibold md:text-3xl">Tech stack</h2>
           <dl className="mt-8 grid gap-6 md:grid-cols-3">
             {[
@@ -101,14 +102,14 @@ export default function Home() {
             ))}
           </dl>
         </section>
-        <section aria-labelledby="about" className="grid gap-6 border-t border-border py-16 md:grid-cols-[1fr_2fr] md:py-24">
+        <section aria-labelledby="about" className="grid gap-6 border-t border-border py-10 sm:py-14 md:grid-cols-[1fr_2fr] lg:py-20">
           <h2 id="about" tabIndex={-1} className="self-start text-2xl font-semibold md:text-3xl">About me</h2>
           <div className="max-w-prose space-y-4 text-lg text-muted">
             <p>I’m studying for a BS in Computer Science at City College of Angeles. What I enjoy most about coding is figuring out how to turn an idea into something someone can use.</p>
             <p>Outside the classroom, I draw by hand and make digital art.</p>
           </div>
         </section>
-        <section aria-labelledby="academic" className="border-t border-border py-16 md:py-24">
+        <section aria-labelledby="academic" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="academic" className="text-2xl font-semibold md:text-3xl">Academic work</h2>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {Object.entries(coursework).map(([term, assignments]) => (
@@ -127,7 +128,7 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <section aria-labelledby="contact" className="border-t border-border py-16 md:py-24">
+        <section aria-labelledby="contact" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="contact" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Contact</h2>
           <div className="mt-6 flex flex-wrap gap-x-6">
             <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{email}</a>

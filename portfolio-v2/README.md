@@ -7,9 +7,9 @@ Next.js App Router, strict TypeScript, Tailwind CSS and ESLint. The original aca
 Use Node.js 22 LTS or newer and npm. From this directory:
 
 ```sh
-npm install
+npm ci
 npm run dev
-````
+```
 
 Open http://localhost:3000.
 
@@ -19,9 +19,7 @@ Open http://localhost:3000.
 npm run lint
 npm run typecheck
 npm run build
-````
-
-Commit the generated package-lock.json after the first successful installation and use npm ci thereafter. Initial dependency installation and build could not be verified because the npm registry was unreachable in the initialization environment.
+```
 
 Phase 2 intentionally contains only a minimal route and design tokens. No contact integration, database, animation library, or production UI yet. System fonts are used until the design phase.
 

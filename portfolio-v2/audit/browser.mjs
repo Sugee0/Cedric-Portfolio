@@ -46,7 +46,8 @@ try {
       if (width < 640) {
         await nav.waitFor({ state: "hidden" });
         await toggle.click();
-        await page.locator("#work").click();
+        // Click outside the dropdown without targeting an element it covers.
+        await page.mouse.click(8, 850);
         await nav.waitFor({ state: "hidden" });
         await toggle.click();
       }
@@ -68,6 +69,7 @@ try {
       await page.screenshot({ path: "audit-reports/" + width + ".png", fullPage: true });
       console.log("PASS viewport " + width + ": layout, navigation, keyboard, anchors, assets and contact format");
     } catch (error) {
+      console.error("FAIL viewport", width, await page.evaluate(() => ({ hash: location.hash, scrollY, active: document.querySelector("nav [aria-current]")?.textContent, headerHeight: document.querySelector(".site-header")?.getBoundingClientRect().height, workTop: document.getElementById("work")?.getBoundingClientRect().top, contactTop: document.getElementById("contact")?.getBoundingClientRect().top })));
       await page.screenshot({ path: "audit-reports/failure-" + width + ".png", fullPage: true });
       throw error;
     } finally { await page.close(); }

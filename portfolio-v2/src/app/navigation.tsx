@@ -20,7 +20,9 @@ export default function Navigation() {
     const update = () => {
       frame = 0;
       setCompact(window.scrollY > 32);
-      const offset = (header.current?.getBoundingClientRect().height ?? 64) + 24;
+      // Match the CSS anchor clearance, including after the header shrinks.
+      const clearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const offset = Math.max(clearance, (header.current?.getBoundingClientRect().height ?? 64) + 24) + 2;
       let current = "";
       for (const { id } of links) {
         if ((document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= offset) current = id;
@@ -36,6 +38,7 @@ export default function Navigation() {
     window.addEventListener("resize", resize);
     const observer = new ResizeObserver(schedule);
     observer.observe(document.body);
+    if (header.current) observer.observe(header.current);
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", resize);

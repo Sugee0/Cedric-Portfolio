@@ -61,9 +61,10 @@ body {
 }
 
 .hero-name {
-  font-size: clamp(2.85rem, 6.8vw, 6.25rem);
+  font-size: clamp(2.35rem, 8.3vw, 5.5rem);
   font-weight: 800;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.065em;
+  overflow-wrap: anywhere;
   line-height: 0.98;
 }
 
@@ -81,7 +82,7 @@ body {
 .portrait-stage {
   position: relative;
   isolation: isolate;
-  width: min(86%, 23rem);
+  width: min(74%, 19rem);
   justify-self: center;
   padding: 5% 3%;
 }
@@ -118,11 +119,11 @@ main h2 {
 .project-card { box-shadow: 4px 5px 0 #dcd9ce; }
 
 @media (max-width: 39.99rem) {
-  .portrait-stage { width: min(78%, 15rem); }
+  .portrait-stage { width: min(64%, 11.5rem); }
 }
 
 .project-preview {
-  height: clamp(14rem, 30vw, 22rem);
+  aspect-ratio: 16 / 10;
 }
 
 .library-preview {
@@ -130,14 +131,21 @@ main h2 {
 }
 
 .library-preview img {
-  object-fit: cover;
-  object-position: top center;
+  object-fit: contain;
+  object-position: center;
 }
 
 .dashboard-preview {
   background: #10131a;
 }
 
-@media (max-width: 47.99rem) {
-  .dashboard-preview { height: auto; aspect-ratio: 907 / 516; }
+@media (min-width: 48rem) {
+  .hero-name { font-size: clamp(2.75rem, 5.6vw, 5.5rem); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-card { transition: box-shadow 180ms ease; }
+  .project-card:hover, .project-card:focus-within { box-shadow: 5px 6px 0 var(--color-accent); }
+}
+
+.hero-action:hover { background: #fffdf5; }

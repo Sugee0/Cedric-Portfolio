@@ -7,7 +7,7 @@ Print-inspired portfolio with a full-width cobalt introduction, lemon highlights
 Use Tailwind utilities backed by globals.css: background, surface, foreground, muted, accent and border. Border is decorative; interactive outlines must use accent or another sufficiently contrasting color. Use dark text on the lemon hero button and a white focus ring against cobalt. System sans and monospace fonts avoid a network dependency.
 
 ## Layout
-Mobile-first, single column by default; two columns at md for project cards. Use max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 for content. Section spacing py-16 md:py-24. Use rounded-xl for cards, rounded-lg for buttons, consistent gap-4 or gap-6. Headings text-4xl md:text-6xl for hero, text-2xl md:text-3xl for sections. Use readable body copy and short line lengths.
+Mobile-first, single column by default; two columns at md for project cards. Use max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 for content. Section spacing py-10 sm:py-14 lg:py-20. Use editorial square cards with offset shadows, consistent gap-4 or gap-6, fluid hero and section typography. Navigation stacks on narrow screens; hero switches to two columns at md. Portrait is capped at 11.5rem on narrow phones. Project screenshots use a shared 16:10 frame with contain fitting. Use readable body copy and short line lengths.
 
 ## Wireframe
 1. Navigation: name, Work, About, Contact.

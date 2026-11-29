@@ -34,3 +34,7 @@ Content lives in src/content/portfolio.ts. The homepage renders it; navigation i
 
 - Résumé PDF download (deferred by user request).
 - Browser-based accessibility and responsive regression testing.
+
+## Continuous verification
+
+The GitHub Actions workflow checks lint, TypeScript (including tests), content tests, dependency advisories and build on feature-branch pushes and pull requests to main. Moderate or higher audit findings fail the workflow. Preview deployments are not intended for indexing; production canonical URL and sitemap use the verified project domain.

@@ -153,3 +153,75 @@ main h2 {
 }
 
 .hero-action:hover { background: #fffdf5; }
+
+/* Sticky navigation: mobile disclosure, desktop inline links. */
+html { scroll-padding-top: 6rem; }
+.skip-link { position: fixed; z-index: 60; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+.site-header[data-compact="true"] { box-shadow: 0 3px 12px #16172812; }
+.site-header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+.site-header[data-compact="true"] .site-header-inner { padding-block: 0.375rem; }
+.nav-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+.site-navigation {
+  display: none;
+  position: absolute;
+  inset: 100% 0 auto;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.75rem 1rem;
+  max-height: 65dvh;
+  overflow-y: auto;
+  box-shadow: 0 8px 16px #16172818;
+}
+.site-navigation[data-open="true"] { display: grid; gap: 0.25rem; }
+.site-navigation a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.site-navigation a[aria-current="location"] {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 2px;
+}
+.site-navigation a:hover { color: var(--color-accent); }
+.site-navigation .nav-contact { background: var(--color-accent); color: white; }
+.site-navigation .nav-contact:hover { background: var(--color-foreground); color: white; }
+@media (min-width: 40rem) {
+  .nav-toggle { display: none; }
+  .site-navigation, .site-navigation[data-open="true"] {
+    display: flex;
+    position: static;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+  }
+}

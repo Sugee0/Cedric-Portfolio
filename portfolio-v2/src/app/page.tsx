@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Navigation from "./navigation";
 
 const projects = [
   {
@@ -44,16 +45,8 @@ export default function Home() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <header id="top" tabIndex={-1} className="border-b border-border">
-        <div className={container + " flex flex-col items-start gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"}>
-          <a href="#top" className="inline-flex min-h-11 items-center font-semibold">Cedric<span className="text-accent">.</span></a>
-          <nav aria-label="Main navigation" className="grid w-full grid-cols-3 gap-1 text-sm text-muted sm:flex sm:w-auto sm:gap-2">
-            {[["Work", "#work"], ["About", "#about"], ["Contact", "#contact"]].map(([label, href]) => (
-              <a key={label} href={href} className="inline-flex min-h-11 items-center justify-center border border-border px-2 hover:text-foreground sm:border-transparent sm:px-4">{label}</a>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <div id="top" tabIndex={-1} />
+      <Navigation />
       <main id="main" tabIndex={-1} className={container}>
         <section aria-label="Introduction" className="hero grid grid-cols-1 items-center gap-6 py-8 sm:py-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:py-20">
           <div className="min-w-0">

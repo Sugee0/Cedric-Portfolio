@@ -19,21 +19,23 @@ Open http://localhost:3000.
 npm run lint
 npm run typecheck
 npm test
+npm audit --audit-level=moderate
 npm run build
 ```
 
 The homepage features a Python library catalog and a collaborative sales dashboard, with screenshots, source links, academic coursework, and contact details. The visual guidelines are in DESIGN.md.
 
-For future hosting, set the application root directory to portfolio-v2. Do not replace the existing academic site until reviewed.
+The live production application is hosted at https://cedric-portfolio-v2.vercel.app. Vercel uses portfolio-v2 as the application root and main as the production branch. Preserve the original academic files until their links are migrated safely.
 
 ## Architecture and security
 
-Content lives in src/content/portfolio.ts. The homepage renders it; navigation is the only interactive component. Contact uses mailto and GitHub links, not a server form. Security headers are configured in next.config.ts. CSP is a limited baseline, not a strict script policy. Run npm audit separately to inspect dependency advisories.
+Content lives in src/content/portfolio.ts. The homepage renders it; navigation is the only React client component; native details elements provide expandable content. Contact uses mailto and GitHub links, not a server form. Security headers are configured in next.config.ts. CSP is a limited baseline, not a strict script policy. CI runs npm audit --audit-level=moderate; run it locally to inspect current dependency advisories.
 
 ## Future development
 
 - Résumé PDF download (deferred by user request).
-- Browser-based accessibility and responsive regression testing.
+- Firefox, WebKit and real-device accessibility testing.
+- Retain browser and Lighthouse reports as CI artifacts.
 
 ## Continuous verification
 

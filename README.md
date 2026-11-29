@@ -1,20 +1,45 @@
-# Cedric Joseph Dela Cruz — Portfolio
+# Cedric Joseph Dela Cruz — Developer Portfolio
 
-Personal portfolio showcasing software development, data analytics coursework, and creative interests.
+[![Portfolio quality checks](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml/badge.svg?branch=feature%2Fportfolio-v2)](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml)
 
-## Featured work
+Personal portfolio showcasing software development, data analytics and academic work as a Computer Science student.
 
-- [Library Management System](https://github.com/Sugee0/Library-Management): Python, Tkinter and MySQL desktop catalog prototype.
-- [E-commerce Sales Dashboard](https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302): collaborative SQL and Power BI project; my contribution focused on data cleaning.
+**[Live portfolio](https://cedric-portfolio-v2.vercel.app)** · [Application documentation](portfolio-v2/README.md) · [Design system](portfolio-v2/DESIGN.md)
+
+## Featured projects
+
+| Library Management System | E-commerce Sales Dashboard |
+| --- | --- |
+| ![Library desktop application menu](portfolio-v2/public/library.webp) | ![Power BI sales dashboard](portfolio-v2/public/analytics.webp) |
+| Python, Tkinter, MySQL | SQL, Power Query, Power BI |
+| Desktop catalog prototype; credential handling and update functionality require further work. | Collaborative Olist analytics project; my contribution focused on data cleaning. |
+| [Source repository](https://github.com/Sugee0/Library-Management) | [Source repository](https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302) |
+
+## Technology stack
+
+- Next.js App Router, React and strict TypeScript
+- Tailwind CSS and native browser APIs
+- Node.js test runner, Playwright and Lighthouse
+- GitHub Actions and Vercel
 
 ## Repository structure
 
-- `portfolio-v2/`: Next.js, TypeScript and Tailwind CSS application.
-- `portfolio-v2/public/`: optimized WebP portrait and project screenshots.
-- `Midterm Task/` and `Final Task/`: original academic work.
-- Root HTML, CSS and JavaScript files and `NewWeb/`: preserved legacy portfolio.
+```text
+.github/workflows/    # Automated quality checks
+portfolio-v2/         # Active production application
+  src/app/            # Routes, layout, navigation and styles
+  src/content/        # Portfolio content
+  public/             # WebP portrait and project screenshots
+  tests/              # Content integrity tests
+  audit/              # Browser and Lighthouse checks
+Midterm Task/         # Preserved academic coursework
+Final Task/           # Preserved academic coursework
+NewWeb/               # Legacy portfolio
+```
 
-## Run Portfolio V2 locally
+Root HTML, CSS and JavaScript files are also preserved legacy work. Make application changes inside `portfolio-v2/`.
+
+## Local development
 
 Use Node.js 22 or newer and npm.
 
@@ -24,18 +49,34 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [localhost:3000](http://localhost:3000). On Windows PowerShell, use `npm.cmd` if script execution policy blocks npm.
 
 ## Quality checks
+
+Run from `portfolio-v2/`:
 
 ```sh
 npm run lint
 npm run typecheck
+npm test
+npm audit --audit-level=moderate
 npm run build
 ```
 
-Run these commands from `portfolio-v2/`. See [application documentation](portfolio-v2/README.md) for hosting instructions.
+The [release CI](https://github.com/Sugee0/Cedric-Portfolio/actions/runs/46254079496) passed three content tests, seven Chromium viewport checks, the dependency audit and mobile/desktop Lighthouse gates. These are laboratory results, not guarantees of real-user performance or complete security. The badge above tracks the original release feature branch; the workflow also runs on pull requests targeting main.
 
-## Contact
+## Deployment and architecture
 
-[GitHub](https://github.com/Sugee0)
+Vercel builds the Next.js application from `portfolio-v2/`. Production uses `main`; feature branches are reviewed via preview deployments and pull requests. The homepage is statically rendered, portfolio content is centralized, and navigation is a client component. Contact uses email and GitHub links rather than a backend form. See [application documentation](portfolio-v2/README.md) for further details.
+
+## Future development
+
+- Résumé PDF download when a verified résumé is available.
+- Additional projects and case studies.
+- Repository organization, security governance and broader browser coverage.
+
+## Contact and permissions
+
+[GitHub profile](https://github.com/Sugee0) · [Contact via portfolio](https://cedric-portfolio-v2.vercel.app/#contact)
+
+No explicit repository-wide license has been selected. Third-party datasets, academic materials and personal photographs may have separate rights; do not assume permission to redistribute them.

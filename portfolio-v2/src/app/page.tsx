@@ -47,24 +47,24 @@ export default function Home() {
       <header id="top" tabIndex={-1} className="border-b border-border">
         <div className={container + " flex flex-col items-start gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"}>
           <a href="#top" className="inline-flex min-h-11 items-center font-semibold">Cedric<span className="text-accent">.</span></a>
-          <nav aria-label="Main navigation" className="flex w-full flex-wrap gap-2 text-sm text-muted sm:w-auto">
+          <nav aria-label="Main navigation" className="grid w-full grid-cols-3 gap-1 text-sm text-muted sm:flex sm:w-auto sm:gap-2">
             {[["Work", "#work"], ["About", "#about"], ["Contact", "#contact"]].map(([label, href]) => (
-              <a key={label} href={href} className="inline-flex min-h-11 items-center px-2 hover:text-foreground sm:px-4">{label}</a>
+              <a key={label} href={href} className="inline-flex min-h-11 items-center justify-center border border-border px-2 hover:text-foreground sm:border-transparent sm:px-4">{label}</a>
             ))}
           </nav>
         </div>
       </header>
       <main id="main" tabIndex={-1} className={container}>
-        <section aria-label="Introduction" className="hero grid items-center gap-8 py-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:py-20">
-          <div>
-            <p className="hero-role mb-5 font-mono text-sm">Computer Science student &amp; creative developer</p>
+        <section aria-label="Introduction" className="hero grid grid-cols-1 items-center gap-6 py-8 sm:py-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:py-20">
+          <div className="min-w-0">
+            <p className="hero-role mb-3 font-mono text-sm sm:mb-5">Computer Science student &amp; creative developer</p>
             <h1 className="hero-name">Cedric Joseph<br /><span className="surname">Dela Cruz</span></h1>
-            <p className="mt-6 max-w-md text-lg">
+            <p className="mt-4 max-w-md text-base sm:mt-6 sm:text-lg">
               I build practical software and explore data through code and visual design. My work includes a Python library catalog and a collaborative SQL and Power BI sales dashboard.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <a href="#work" className="hero-action inline-flex min-h-11 items-center gap-4 px-5 font-bold hover:underline">View my work <span aria-hidden="true">↗</span></a>
-              <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center border border-current px-5 hover:underline">Email me</a>
+            <div className="mt-6 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:gap-4">
+              <a href="#work" className="hero-action inline-flex min-h-12 items-center justify-center gap-4 px-5 font-bold hover:underline">View my work <span aria-hidden="true">↗</span></a>
+              <a href={`mailto:${email}`} className="inline-flex min-h-12 items-center justify-center border border-current px-5 hover:underline">Email me</a>
             </div>
           </div>
           <div className="portrait-stage">
@@ -75,16 +75,16 @@ export default function Home() {
         </section>
         <section aria-labelledby="work" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="work" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Selected work</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-6 md:mt-8 md:grid-cols-2">
             {projects.map((project, index) => (
-              <article key={project.url} className="project-card flex flex-col overflow-hidden border border-border bg-surface">
+              <article key={project.url} className="project-card flex min-w-0 flex-col overflow-hidden border border-border bg-surface">
                 <a href={project.image} aria-label={`Open full-size screenshot of ${project.title}`} className={`project-preview ${project.previewClass} relative block overflow-hidden border-b border-border focus-visible:-outline-offset-4`}>
                   <Image src={project.image} alt={project.alt} fill unoptimized className="object-contain" />
                   <span aria-hidden="true" className="absolute bottom-2 right-2 rounded bg-background px-2 py-1 text-xs text-foreground">Full size ↗</span>
                 </a>
                 <div className="flex grow flex-col items-start gap-3 p-4 sm:p-6">
                   <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">{String(index + 1).padStart(2, "0")} / {project.stack}</p>
-                  <h3 className="text-balance text-2xl font-semibold leading-tight tracking-tight">{project.title}</h3>
+                  <h3 className="text-balance text-xl sm:text-2xl font-semibold leading-tight tracking-tight">{project.title}</h3>
                   <p className="text-muted">{project.description}</p>
                   <a href={project.url} className="mt-auto inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline underline-offset-4">
                     View source <span aria-hidden="true">↗</span><span className="sr-only"> for {project.title}</span>
@@ -96,7 +96,7 @@ export default function Home() {
         </section>
         <section aria-labelledby="stack" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="stack" className="text-2xl font-semibold md:text-3xl">Tech stack</h2>
-          <dl className="mt-8 grid gap-6 md:grid-cols-3">
+          <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-6">
             {[
               ["Web development", "HTML, CSS, JavaScript"],
               ["Programming", "Python"],
@@ -111,15 +111,15 @@ export default function Home() {
         </section>
         <section aria-labelledby="about" className="grid gap-6 border-t border-border py-10 sm:py-14 md:grid-cols-[1fr_2fr] lg:py-20">
           <h2 id="about" tabIndex={-1} className="self-start text-2xl font-semibold md:text-3xl">About me</h2>
-          <div className="max-w-prose space-y-4 text-lg text-muted">
+          <div className="min-w-0 max-w-prose space-y-4 text-base text-muted sm:text-lg">
             <p>I’m studying for a BS in Computer Science at City College of Angeles. What I enjoy most about coding is figuring out how to turn an idea into something someone can use.</p>
             <p>Outside the classroom, I draw by hand and make digital art.</p>
           </div>
         </section>
         <section aria-labelledby="academic" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="academic" className="text-2xl font-semibold md:text-3xl">Academic work</h2>
-          <details className="mt-5 rounded-xl border border-border bg-surface px-5">
-            <summary className="cursor-pointer py-4 font-semibold">Browse coursework</summary>
+          <details className="mt-5 rounded-xl border border-border bg-surface px-3 sm:px-5">
+            <summary className="min-h-11 cursor-pointer py-4 font-semibold">Browse coursework</summary>
             <div className="grid gap-6 border-t border-border py-5 md:grid-cols-2">
               {Object.entries(coursework).map(([term, assignments]) => (
                 <div key={term}>
@@ -140,8 +140,8 @@ export default function Home() {
         </section>
         <section aria-labelledby="contact" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="contact" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Contact</h2>
-          <div className="mt-6 flex flex-wrap gap-x-6 break-all">
-            <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{email}</a>
+          <div className="mt-6 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
+            <a href={`mailto:${email}`} className="inline-flex min-h-11 max-w-full items-center [overflow-wrap:anywhere] text-accent underline underline-offset-4">{email}</a>
             <a href="https://github.com/Sugee0" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">GitHub profile</a>
           </div>
         </section>

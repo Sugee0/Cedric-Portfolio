@@ -18,7 +18,7 @@ Mobile-first, single column by default; two columns at md for project cards. Use
 6. Academic work: compact links to preserved assignments.
 7. Contact and footer: verified GitHub and email links; no fake social links.
 
-Do not add a resume link until an actual resume is supplied. No fabricated availability claims.
+Résumé download is deferred to future development by user decision; do not add a link until an actual résumé is supplied. No fabricated availability claims.
 
 ## Interaction and accessibility
 Native links and buttons, visible focus, semantic landmarks, descriptive image alt text, minimum 44px touch targets, no hover-only information. Respect reduced-motion preference. Check at 320px, 768px and 1440px. Avoid decorative animation until a need exists.

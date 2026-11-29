@@ -1,44 +1,8 @@
 import Image from "next/image";
 import Navigation from "./navigation";
 
-const projects = [
-  {
-    title: "Library Management System",
-    stack: "Python / OOP",
-    description: "A Python application for adding, finding, updating, and removing books from a library catalog.",
-    image: "/library.webp",
-    previewClass: "library-preview",
-    alt: "Library menu with options to add, delete, list, and update books",
-    url: "https://github.com/Sugee0/Library-Management",
-  },
-  {
-    title: "E-commerce Sales Dashboard",
-    stack: "SQL / Power BI",
-    description: "I cleaned the data for this SQL and Power BI project exploring sales trends, payment methods, and customer ratings.",
-    image: "/analytics.webp",
-    previewClass: "dashboard-preview",
-    alt: "Sales dashboard showing order trends, payment types, and product ratings",
-    url: "https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302",
-  },
-];
-const archive = "https://github.com/Sugee0/Cedric-Portfolio/tree/main/";
-const coursework = {
-  Midterms: [
-    ["Data cleaning and modeling", "Midterm Task/Midterm Task 1"],
-    ["Bike sales pivot tables", "Midterm Task/Midterm Task 2"],
-    ["Normalizing student data", "Midterm Task/Midterm Task 3"],
-  ],
-  Finals: [
-    ["Data preparation with SQL", "Final Task/Finals Task 01"],
-    ["Data analytics and SQL essay", "Final Task/Final Task 1"],
-    ["Exploring airline data in Power BI", "Final Task/Final Task 2"],
-    ["Time intelligence in Power BI", "Final Task/Final Task 3"],
-    ["Designing interactive reports", "Final Task/Final Task 4"],
-    ["E-commerce sales dashboard screenshot", "Final Task/Final Project"],
-  ],
-};
+import { projects, archive, coursework, email, profile, skills } from "../content/portfolio";
 
-const email = "cedricdelacruz00@gmail.com";
 const container = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
 export default function Home() {
@@ -50,10 +14,10 @@ export default function Home() {
       <main id="main" tabIndex={-1} className={container}>
         <section aria-label="Introduction" className="hero grid grid-cols-1 items-center gap-6 py-8 sm:py-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:py-20">
           <div className="min-w-0">
-            <p className="hero-role mb-3 font-mono text-sm sm:mb-5">Computer Science student &amp; creative developer</p>
-            <h1 className="hero-name">Cedric Joseph<br /><span className="surname">Dela Cruz</span></h1>
+            <p className="hero-role mb-3 font-mono text-sm sm:mb-5">{profile.role}</p>
+            <h1 className="hero-name">{profile.firstNames}<br /><span className="surname">{profile.surname}</span></h1>
             <p className="mt-4 max-w-md text-base sm:mt-6 sm:text-lg">
-              I build practical software and explore data through code and visual design. My work includes a Python library catalog and a collaborative SQL and Power BI sales dashboard.
+              {profile.introduction}
             </p>
             <div className="mt-6 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:gap-4">
               <a href="#work" className="hero-action inline-flex min-h-12 items-center justify-center gap-4 px-5 font-bold hover:underline">View my work <span aria-hidden="true">↗</span></a>
@@ -62,7 +26,7 @@ export default function Home() {
           </div>
           <div className="portrait-stage">
             <div className="portrait-frame">
-              <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt="Portrait of Cedric Joseph Dela Cruz" />
+              <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt={`Portrait of ${profile.name}`} />
             </div>
           </div>
         </section>
@@ -90,11 +54,7 @@ export default function Home() {
         <section aria-labelledby="stack" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <h2 id="stack" className="text-2xl font-semibold md:text-3xl">Tech stack</h2>
           <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-6">
-            {[
-              ["Web development", "HTML, CSS, JavaScript"],
-              ["Programming", "Python"],
-              ["Data analytics", "SQL, Excel, Power BI"],
-            ].map(([category, tools]) => (
+            {skills.map(([category, tools]) => (
               <div key={category} className="border-l-2 border-accent pl-4">
                 <dt className="font-semibold">{category}</dt>
                 <dd className="mt-1 text-muted">{tools}</dd>
@@ -105,8 +65,7 @@ export default function Home() {
         <section aria-labelledby="about" className="grid gap-6 border-t border-border py-10 sm:py-14 md:grid-cols-[1fr_2fr] lg:py-20">
           <h2 id="about" tabIndex={-1} className="self-start text-2xl font-semibold md:text-3xl">About me</h2>
           <div className="min-w-0 max-w-prose space-y-4 text-base text-muted sm:text-lg">
-            <p>I’m studying for a BS in Computer Science at City College of Angeles. What I enjoy most about coding is figuring out how to turn an idea into something someone can use.</p>
-            <p>Outside the classroom, I draw by hand and make digital art.</p>
+            {profile.about.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </section>
         <section aria-labelledby="academic" className="border-t border-border py-10 sm:py-14 lg:py-20">
@@ -135,13 +94,13 @@ export default function Home() {
           <h2 id="contact" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Contact</h2>
           <div className="mt-6 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
             <a href={`mailto:${email}`} className="inline-flex min-h-11 max-w-full items-center [overflow-wrap:anywhere] text-accent underline underline-offset-4">{email}</a>
-            <a href="https://github.com/Sugee0" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">GitHub profile</a>
+            <a href={profile.github} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">GitHub profile</a>
           </div>
         </section>
       </main>
       <footer className="border-t border-border">
         <div className={container + " flex flex-wrap items-center justify-between gap-x-6 py-4 text-sm text-muted"}>
-          <p>© Cedric Joseph Dela Cruz</p>
+          <p>© {profile.name}</p>
           <a href="#top" className="inline-flex min-h-11 items-center underline underline-offset-4">Back to top</a>
         </div>
       </footer>

@@ -37,7 +37,7 @@ Final Task/           # Preserved academic coursework
 NewWeb/               # Legacy portfolio
 ```
 
-Root HTML, CSS and JavaScript files are also preserved legacy work. Make application changes inside `portfolio-v2/`.
+Root HTML, CSS and JavaScript files are also preserved legacy work. Make application changes inside `portfolio-v2/`. See the [repository migration plan](docs/repository-organization.md) for archive and migration safeguards.
 
 ## Local development
 

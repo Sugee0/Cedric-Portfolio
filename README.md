@@ -4,7 +4,7 @@ Personal portfolio showcasing software development, data analytics coursework, a
 
 ## Featured work
 
-- [Library Management System](https://github.com/Sugee0/Library-Management): Python console application for managing a library catalog.
+- [Library Management System](https://github.com/Sugee0/Library-Management): Python, Tkinter and MySQL desktop catalog prototype.
 - [E-commerce Sales Dashboard](https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302): collaborative SQL and Power BI project; my contribution focused on data cleaning.
 
 ## Repository structure

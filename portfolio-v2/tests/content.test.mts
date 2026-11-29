@@ -9,6 +9,8 @@ test("featured projects have unique HTTPS source links and existing screenshots"
   for (const project of projects) {
     assert.equal(new URL(project.url).protocol, "https:");
     assert.ok(project.title && project.description && project.alt);
+    assert.ok(project.study.length >= 3);
+    assert.ok(project.study.every(([label, detail]) => label && detail));
     assert.ok(existsSync(new URL("../public" + project.image, import.meta.url)), project.image);
   }
 });

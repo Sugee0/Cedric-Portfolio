@@ -1,12 +1,17 @@
 export const projects = [
   {
     title: "Library Management System",
-    stack: "Python / OOP",
-    description: "A Python application for adding, finding, updating, and removing books from a library catalog.",
+    stack: "Python / Tkinter / MySQL",
+    description: "A desktop library catalog prototype built with Python, Tkinter and MySQL.",
     image: "/library.webp",
     previewClass: "library-preview",
     alt: "Library menu with options to add, delete, list, and update books",
     url: "https://github.com/Sugee0/Library-Management",
+    study: [
+      ["Goal", "Provide a graphical interface for maintaining book records rather than editing database rows manually."],
+      ["Implementation", "Separate Python modules handle adding, listing, deleting and looking up books. Tkinter provides the interface, and MySQL stores the catalog. The insert and lookup queries use parameterized SQL."],
+      ["Outcome and limitations", "The repository demonstrates the desktop interface and database integration. The update handler is incomplete; credential handling and end-to-end verification remain future work."],
+    ],
   },
   {
     title: "E-commerce Sales Dashboard",
@@ -16,6 +21,11 @@ export const projects = [
     previewClass: "dashboard-preview",
     alt: "Sales dashboard showing order trends, payment types, and product ratings",
     url: "https://github.com/MrZeeGaming/DataAnalyticsFinalProjC302",
+    study: [
+      ["Goal", "Prepare the Olist e-commerce dataset for reliable reporting across orders, customers, payments, products and reviews."],
+      ["My contribution", "Data cleaning for the collaborative project. The documented workflow imports nine CSV files, standardizes text, handles missing categories, translates product categories and converts timestamps for date analysis."],
+      ["Outcome", "The team documentation reports that geolocation data was consolidated from around one million rows to around 19,000 ZIP-code records. The final Power BI report combines related tables and DAX measures to explore sales, orders and customer reviews."],
+    ],
   },
 ];
 export const archive = "https://github.com/Sugee0/Cedric-Portfolio/tree/main/";

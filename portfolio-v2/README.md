@@ -38,3 +38,7 @@ Content lives in src/content/portfolio.ts. The homepage renders it; navigation i
 ## Continuous verification
 
 The GitHub Actions workflow checks lint, TypeScript (including tests), content tests, dependency advisories and build on feature-branch pushes and pull requests to main. Moderate or higher audit findings fail the workflow. Preview deployments are not intended for indexing; production canonical URL and sitemap use the verified project domain.
+
+## Browser release gate
+
+CI runs Playwright Chromium at 320, 375, 390, 640, 768, 1024 and 1440px against a locally served production build, then Lighthouse mobile and desktop. Thresholds: performance 90, accessibility 95, best practices 95, SEO 95. External GitHub links are checked separately against repository evidence; browser checks validate destination format, not email delivery. Tools are isolated from application dependencies.

@@ -27,3 +27,27 @@ jobs:
       - run: npm test
       - run: npm audit --audit-level=moderate
       - run: npm run build
+      - name: Install isolated browser audit tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-audit" --no-save --no-package-lock playwright@1.65.1 lighthouse@13.6.0
+          "$RUNNER_TEMP/portfolio-audit/node_modules/.bin/playwright" install --with-deps chromium
+          echo "AUDIT_TOOLS=$RUNNER_TEMP/portfolio-audit" >> "$GITHUB_ENV"
+      - name: Start production build
+        run: |
+          npm run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/portfolio-server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/dev/null && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/portfolio-server.log"
+          exit 1
+      - name: Playwright browser checks
+        run: node audit/browser.mjs
+      - name: Lighthouse mobile and desktop
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p audit-reports
+          export CHROME_PATH="$(node -p 'require(process.env.AUDIT_TOOLS + "/node_modules/playwright").chromium.executablePath()')"
+          for mode in mobile desktop; do
+            flags=()
+            if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
+            "$AUDIT_TOOLS/node_modules/.bin/lighthouse" http://127.0.0.1:3000/ "${flags[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="audit-reports/lighthouse-$mode.json" --quiet
+          done
+          node audit/lighthouse-scores.mjs

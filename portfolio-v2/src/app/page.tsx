@@ -55,10 +55,10 @@ export default function Home() {
       <main id="main" tabIndex={-1} className={container}>
         <section aria-label="Introduction" className="hero grid items-center gap-6 py-10 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-8 lg:py-24">
           <div>
-            <p className="hero-role mb-5 font-mono text-sm">Aspiring developer &amp; traditional artist</p>
+            <p className="hero-role mb-5 font-mono text-sm">Computer Science student &amp; creative developer</p>
             <h1 className="hero-name">Cedric Joseph<br /><span className="surname">Dela Cruz</span></h1>
             <p className="mt-6 max-w-md text-lg">
-              I’m a Computer Science student. My projects range from a Python library catalog to an interactive sales dashboard.
+              I build practical software and explore data through code and visual design. My work includes a Python library catalog and a collaborative SQL and Power BI sales dashboard.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <a href="#work" className="hero-action inline-flex min-h-11 items-center gap-4 px-5 font-bold hover:underline">View my work</a>

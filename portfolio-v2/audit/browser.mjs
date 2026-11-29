@@ -1,0 +1,77 @@
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+const require = createRequire(join(process.env.AUDIT_TOOLS, "package.json"));
+const { chromium } = require("playwright");
+const base = "http://127.0.0.1:3000";
+const browser = await chromium.launch();
+await mkdir("audit-reports", { recursive: true });
+try {
+  for (const width of [320, 375, 390, 640, 768, 1024, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    try {
+      await page.goto(base);
+      await page.locator("h1").waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const nav = page.getByRole("navigation", { name: "Main navigation" });
+      const toggle = page.getByRole("button", { name: "Open navigation" });
+      assert.equal(await toggle.isVisible(), width < 640);
+      await page.keyboard.press("Tab");
+      assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Skip to content");
+      await page.keyboard.press("Enter");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "main");
+      await page.goto(base);
+      if (width < 640) {
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+        await nav.waitFor({ state: "visible" });
+        assert.equal(await page.locator(".nav-toggle").getAttribute("aria-expanded"), "true");
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Work");
+        await page.keyboard.press("Escape");
+        await nav.waitFor({ state: "hidden" });
+        assert.equal(await page.locator(".nav-toggle").evaluate(el => el === document.activeElement), true);
+        await toggle.click();
+      }
+      await nav.getByRole("link", { name: "Work", exact: true }).click();
+      await page.waitForFunction(() => location.hash === "#work" && document.querySelector(".site-header")?.getAttribute("data-compact") === "true");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "work");
+      const header = await page.locator(".site-header").boundingBox();
+      const heading = await page.locator("#work").boundingBox();
+      assert.ok(header && heading && Math.abs(header.y) < 2 && heading.y >= header.height - 2, "sticky header must not cover work heading");
+      await page.waitForFunction(() => document.querySelector('a[href="#work"][aria-current="location"]'));
+      if (width < 640) {
+        await nav.waitFor({ state: "hidden" });
+        await toggle.click();
+        // Click outside the dropdown without targeting an element it covers.
+        await page.mouse.click(8, 850);
+        await nav.waitFor({ state: "hidden" });
+        await toggle.click();
+      }
+      await nav.getByRole("link", { name: "Contact", exact: true }).click();
+      await page.waitForFunction(() => location.hash === "#contact" && document.querySelector('a[href="#contact"][aria-current="location"]'));
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "contact");
+      await page.getByText("Browse coursework", { exact: true }).click();
+      for (const summary of await page.getByText("Read case study", { exact: true }).all()) await summary.click();
+      const dimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
+      assert.ok(dimensions.actual <= dimensions.viewport + 1, JSON.stringify(dimensions));
+      const links = await page.locator("main a[href]").evaluateAll(nodes => nodes.map(n => n.getAttribute("href")));
+      for (const href of links) {
+        if (href.startsWith("#")) assert.ok(await page.locator(href).count(), href);
+        else if (href.startsWith("/")) assert.ok((await page.request.get(base + href)).ok(), href);
+        else if (href.startsWith("mailto:")) assert.match(href, /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/);
+        else assert.equal(new URL(href).hostname, "github.com");
+      }
+      assert.deepEqual(errors, []);
+      await page.screenshot({ path: "audit-reports/" + width + ".png", fullPage: true });
+      console.log("PASS viewport " + width + ": layout, navigation, keyboard, anchors, assets and contact format");
+    } catch (error) {
+      console.error("FAIL viewport", width, await page.evaluate(() => ({ hash: location.hash, scrollY, active: document.querySelector("nav [aria-current]")?.textContent, headerHeight: document.querySelector(".site-header")?.getBoundingClientRect().height, workTop: document.getElementById("work")?.getBoundingClientRect().top, contactTop: document.getElementById("contact")?.getBoundingClientRect().top })));
+      await page.screenshot({ path: "audit-reports/failure-" + width + ".png", fullPage: true });
+      throw error;
+    } finally { await page.close(); }
+  }
+} finally { await browser.close(); }

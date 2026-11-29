@@ -1,6 +1,6 @@
 # Portfolio V2
 
-Next.js App Router, strict TypeScript, Tailwind CSS and ESLint. The original academic portfolio remains at the repository root; this application lives in its own directory.
+Next.js App Router, strict TypeScript, Tailwind CSS and ESLint. Academic coursework remains at the repository root; this application lives in its own directory. Legacy static sites are preserved in the archive/pre-phase-5-organization branch.
 
 ## Local development
 

@@ -1,12 +1,12 @@
 # Repository organization and migration plan
 
-Status: inventory complete; production migration not yet performed.
+Status: legacy cleanup completed on the development branch; production migration not yet performed.
 
 ## Source of truth
 
 - Production: main, application root portfolio-v2/.
 - Phase 5: feature/repository-professionalization.
-- Legacy static sites: root index.html, script.js, styles.css and NewWeb/.
+- Legacy static sites: preserved at archive/pre-phase-5-organization (commit 8eff056).
 - Academic archive: Midterm Task/ and Final Task/.
 - Existing portfolio coursework links deliberately reference main.
 
@@ -42,4 +42,17 @@ CSV and PBIX files use Git LFS per .gitattributes. Pointer presence does not est
 
 ## Decision
 
-This phase begins with a non-destructive inventory and archive preparation. No public academic repository is created, no files are deleted, and no production application files are moved in this commit.
+The 12 legacy files listed below are removed from the development tree only. Every removed blob was verified against the preserved archive. Academic files and active application source remain unchanged. No public academic repository is created, no LFS objects are transferred, and no Vercel configuration is changed.
+
+- `Cedpikit.jpg`
+- `Cedric.png.png`
+- `Final Project.PNG`
+- `NewWeb/Cedric.png.png`
+- `NewWeb/Project.jfif`
+- `NewWeb/index.html`
+- `NewWeb/script.js`
+- `NewWeb/styles.css`
+- `Project.jfif`
+- `index.html`
+- `script.js`
+- `styles.css`

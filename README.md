@@ -1,6 +1,6 @@
 # Cedric Joseph Dela Cruz — Developer Portfolio
 
-[![Portfolio quality checks](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml/badge.svg?branch=feature%2Fportfolio-v2)](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml)
+[![Portfolio quality checks](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml/badge.svg?branch=feature%2Frepository-professionalization)](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml)
 
 Personal portfolio showcasing software development, data analytics and academic work as a Computer Science student.
 
@@ -34,10 +34,10 @@ portfolio-v2/         # Active production application
   audit/              # Browser and Lighthouse checks
 Midterm Task/         # Preserved academic coursework
 Final Task/           # Preserved academic coursework
-NewWeb/               # Legacy portfolio
+docs/                 # Repository migration documentation
 ```
 
-Root HTML, CSS and JavaScript files are also preserved legacy work. Make application changes inside `portfolio-v2/`. See the [repository migration plan](docs/repository-organization.md) for archive and migration safeguards.
+The legacy static websites and original assets are preserved in the [archive branch](https://github.com/Sugee0/Cedric-Portfolio/tree/archive/pre-phase-5-organization), not in this development tree. Make application changes inside `portfolio-v2/`. See the [repository migration plan](docs/repository-organization.md) for archive and migration safeguards.
 
 ## Local development
 
@@ -63,7 +63,7 @@ npm audit --audit-level=moderate
 npm run build
 ```
 
-The [release CI](https://github.com/Sugee0/Cedric-Portfolio/actions/runs/46254079496) passed three content tests, seven Chromium viewport checks, the dependency audit and mobile/desktop Lighthouse gates. These are laboratory results, not guarantees of real-user performance or complete security. The badge above tracks the original release feature branch; the workflow also runs on pull requests targeting main.
+The [release CI](https://github.com/Sugee0/Cedric-Portfolio/actions/runs/46254079496) passed three content tests, seven Chromium viewport checks, the dependency audit and mobile/desktop Lighthouse gates. These are laboratory results, not guarantees of real-user performance or complete security. The badge above tracks the repository professionalization branch; the workflow also runs on pull requests targeting main.
 
 ## Deployment and architecture
 

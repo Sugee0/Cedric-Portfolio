@@ -1,0 +1,23 @@
+# Local dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+audit-reports/
+*.tsbuildinfo
+*.log
+
+# Environment files and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc.local
+.vercel/
+
+# Local editor and operating system artifacts
+.DS_Store
+Thumbs.db

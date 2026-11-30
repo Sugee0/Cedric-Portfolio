@@ -1,4 +1,29 @@
-export const projects = [
+export type LabelValue = readonly [label: string, value: string];
+
+export interface Project {
+  title: string;
+  stack: string;
+  description: string;
+  image: string;
+  previewClass: string;
+  alt: string;
+  url: string;
+  study: readonly LabelValue[];
+}
+
+export interface Profile {
+  name: string;
+  firstNames: string;
+  surname: string;
+  role: string;
+  introduction: string;
+  about: readonly string[];
+  github: string;
+}
+
+export type Coursework = Record<"Midterms" | "Finals", readonly LabelValue[]>;
+
+export const projects: readonly Project[] = [
   {
     title: "Library Management System",
     stack: "Python / Tkinter / MySQL",
@@ -29,7 +54,7 @@ export const projects = [
   },
 ];
 export const archive = "https://github.com/Sugee0/Cedric-Portfolio/tree/main/";
-export const coursework = {
+export const coursework: Coursework = {
   Midterms: [
     ["Data cleaning and modeling", "Midterm Task/Midterm Task 1"],
     ["Bike sales pivot tables", "Midterm Task/Midterm Task 2"],
@@ -46,7 +71,7 @@ export const coursework = {
 };
 
 export const email = "cedricdelacruz00@gmail.com";
-export const profile = {
+export const profile: Profile = {
   name: "Cedric Joseph Dela Cruz",
   firstNames: "Cedric Joseph",
   surname: "Dela Cruz",
@@ -59,7 +84,7 @@ export const profile = {
   github: "https://github.com/Sugee0",
 };
 
-export const skills = [
+export const skills: readonly LabelValue[] = [
   ["Web development", "HTML, CSS, JavaScript"],
   ["Programming", "Python"],
   ["Data analytics", "SQL, Excel, Power BI"],

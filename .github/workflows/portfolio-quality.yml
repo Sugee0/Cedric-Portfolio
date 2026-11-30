@@ -1,9 +1,10 @@
 name: Portfolio quality checks
 on:
   push:
-    branches: [feature/portfolio-v2]
+    branches: [main, 'feature/**', 'fix/**', 'chore/**']
   pull_request:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -13,10 +14,10 @@ jobs:
       run:
         working-directory: portfolio-v2
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
           cache: npm
@@ -30,18 +31,24 @@ jobs:
       - name: Install isolated browser audit tools
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-audit" --no-save --no-package-lock playwright@1.65.1 lighthouse@13.6.0
-          "$RUNNER_TEMP/portfolio-audit/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/portfolio-audit/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
           echo "AUDIT_TOOLS=$RUNNER_TEMP/portfolio-audit" >> "$GITHUB_ENV"
       - name: Start production build
+        id: server
         run: |
           npm run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/portfolio-server.log" 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/dev/null && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/portfolio-server.log"
           exit 1
       - name: Playwright browser checks
-        run: node audit/browser.mjs
+        run: |
+          failed=0
+          for engine in chromium firefox webkit; do
+            node audit/browser.mjs "$engine" || failed=1
+          done
+          exit "$failed"
       - name: Lighthouse mobile and desktop
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: |
           mkdir -p audit-reports
           export CHROME_PATH="$(node -p 'require(process.env.AUDIT_TOOLS + "/node_modules/playwright").chromium.executablePath()')"
@@ -51,3 +58,11 @@ jobs:
             "$AUDIT_TOOLS/node_modules/.bin/lighthouse" http://127.0.0.1:3000/ "${flags[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="audit-reports/lighthouse-$mode.json" --quiet
           done
           node audit/lighthouse-scores.mjs
+      - name: Upload browser and Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: portfolio-audit-reports
+          path: portfolio-v2/audit-reports/
+          if-no-files-found: warn
+          retention-days: 14

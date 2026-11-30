@@ -1,10 +1,10 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readFile, readdir, writeFile, lstat } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { scriptHashes, hashPolicy } from "./csp-hashes.mjs";
 
 // Explicit offline prebuilt-preview experiment; never called by npm build.
 if (process.env.VERCEL_ENV !== "preview" || process.env.PORTFOLIO_PREBUILT_PREVIEW !== "1") throw new Error("Explicit preview opt-in required");
-const root = ".vercel/output";
+const root = resolve(process.argv[2] ?? ".vercel/output");
 const configPath = join(root, "config.json");
 const config = JSON.parse(await readFile(configPath, "utf8"));
 if (config.version !== 3 || !Array.isArray(config.routes)) throw new Error("Unsupported Build Output API configuration");
@@ -15,12 +15,28 @@ async function scan(dir) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) await scan(path);
     else if (entry.isFile() && entry.name.endsWith(".html")) {
-      inventory[path.slice(staticRoot.length + 1)] = scriptHashes(await readFile(path, "utf8"));
+      inventory["static/" + path.slice(staticRoot.length + 1).replaceAll("\\", "/")] = scriptHashes(await readFile(path, "utf8"));
     }
   }
 }
 await scan(staticRoot);
-if (!inventory["index.html"]?.length) throw new Error("No trusted static homepage HTML; do not deploy");
+// Next.js on Vercel stores prerendered pages alongside functions.
+// Only accept the known page artifacts, not arbitrary HTML embedded in function bundles.
+for (const name of ["index", "_not-found", "_global-error"]) {
+  const relative = "functions/" + name + ".prerender-fallback.html";
+  const path = join(root, relative);
+  const info = await lstat(path).catch(error => { if (error.code === "ENOENT") return null; throw error; });
+  if (!info) continue;
+  if (!info.isFile() || info.isSymbolicLink()) throw new Error("Unexpected prerender artifact: " + relative);
+  inventory[relative] = scriptHashes(await readFile(path, "utf8"));
+}
+if (!inventory["static/index.html"]?.length && !inventory["functions/index.prerender-fallback.html"]?.length) throw new Error("No trusted homepage HTML; do not deploy");
+for (const [staticPage, fallbackPage] of [["404", "_not-found"], ["500", "_global-error"]]) {
+  const a = inventory["static/" + staticPage + ".html"];
+  const b = inventory["functions/" + fallbackPage + ".prerender-fallback.html"];
+  if (!a?.length && !b?.length) throw new Error("Missing trusted error page: " + staticPage);
+  if (a && b && JSON.stringify(a) !== JSON.stringify(b)) throw new Error("Error page hash mismatch: " + staticPage);
+}
 const hashes = [...new Set(Object.values(inventory).flat())].sort();
 let replaced = 0;
 for (const route of config.routes) {

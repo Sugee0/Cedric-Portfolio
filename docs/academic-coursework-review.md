@@ -10,7 +10,7 @@ Reviewed against feature/repository-professionalization at e902c0b. All 30 acade
 - All nine coursework directory destinations exist in main and the development tree.
 - Four ODC files were read as text: each contains local filesystem references, connection metadata and student ID/name/email field references. These are exposure indicators, not proof that real student records are embedded. No explicit password assignment was detected by the targeted pattern scan.
 - Two SQL scripts were read and screened for selected credential and personal-information patterns; no selected matches were found. This is not exhaustive secret scanning.
-- Five CSV/PBIX Git LFS pointers were retrieved and matched the expected pointer format. Declared sizes total 221139894 bytes (approximately 210.9 MiB). Actual LFS object download, SHA-256 and contents remain unverified.
+- Five CSV/PBIX Git LFS pointers were retrieved and matched the expected pointer format. Declared sizes total 221139894 bytes (approximately 210.9 MiB). The maintainer subsequently reported successful local download and git lfs fsck --objects at e902c0b, with all five objects present. Independent working-file hash comparison and content/privacy review remain unverified.
 - Workbook, report, PDF, DOCX and screenshot contents have not been comprehensively inspected. Redistribution permission is unverified.
 
 ## Review priorities
@@ -54,4 +54,4 @@ Use a disposable clone if there are local changes. Compare the five working-file
 
 ## Decision
 
-Migration is blocked by actual LFS payload verification, content/privacy review and rights confirmation. No files are transferred, removed or published in this step.
+Migration remains deferred pending content/privacy review, rights confirmation and an independent backup. Local LFS fsck was reported successful; no new transfer is authorized. No files are transferred, removed or published in this step.

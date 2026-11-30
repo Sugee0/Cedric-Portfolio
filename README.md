@@ -1,6 +1,6 @@
 # Cedric Joseph Dela Cruz — Developer Portfolio
 
-[![Portfolio quality checks](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml/badge.svg?branch=feature%2Frepository-professionalization)](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml)
+[![Portfolio quality checks](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml/badge.svg?branch=main)](https://github.com/Sugee0/Cedric-Portfolio/actions/workflows/portfolio-quality.yml)
 
 Personal portfolio showcasing software development, data analytics and academic work as a Computer Science student.
 
@@ -64,7 +64,7 @@ npm audit --audit-level=moderate
 npm run build
 ```
 
-The [release CI](https://github.com/Sugee0/Cedric-Portfolio/actions/runs/46254079496) passed three content tests, seven Chromium viewport checks, the dependency audit and mobile/desktop Lighthouse gates. These are laboratory results, not guarantees of real-user performance or complete security. The badge above tracks the repository professionalization branch; the workflow also runs on pull requests targeting main.
+The [Phase 5 CI](https://github.com/Sugee0/Cedric-Portfolio/actions/runs/46367572262) passed three content tests, 21 browser/viewport scenarios across Chromium, Firefox and WebKit, the dependency audit and mobile/desktop Lighthouse gates. These are laboratory results, not guarantees of real-user performance or complete security. The workflow runs on main and development branch pushes and pull requests targeting main. The badge tracks main after release.
 
 ## Deployment and architecture
 
@@ -82,7 +82,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and [release guidance](docs
 
 - Résumé PDF download when a verified résumé is available.
 - Additional projects and case studies.
-- Repository organization, security governance and broader browser coverage.
+- Academic privacy review, repository security settings and real-device testing.
 
 ## Contact and permissions
 

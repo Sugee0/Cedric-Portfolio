@@ -35,6 +35,7 @@ try {
       await page.locator("h1").waitFor();
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
+      assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "none");
       await page.evaluate(() => document.fonts.ready);
       const portrait = await page.locator(".portrait-stage").boundingBox();
       assert.ok(portrait && portrait.width > 0);
@@ -141,6 +142,7 @@ try {
         return { name: s.animationName, duration: parseFloat(s.animationDuration) };
       });
       assert.equal(motion.name, "editorial-enter");
+      assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "portrait-orbit");
       assert.ok(motion.duration >= 0.5 && motion.duration <= 1);
       await page.locator(".hero-name").evaluate(async el => {
         await Promise.all(el.getAnimations().map(animation => animation.finished));

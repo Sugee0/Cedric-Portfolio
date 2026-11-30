@@ -31,7 +31,7 @@ export default function Home() {
           <h2 id="stack" className="text-2xl font-semibold md:text-3xl">Tech stack</h2>
           <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-6">
             {skills.map(([category, tools]) => (
-              <div key={category} className="border-l-2 border-accent pl-4">
+              <div key={category} className="stack-card">
                 <dt className="font-semibold">{category}</dt>
                 <dd className="mt-1 text-muted">{tools}</dd>
               </div>
@@ -40,7 +40,7 @@ export default function Home() {
         </section>
         <section aria-labelledby="about" className="grid gap-6 border-t border-border py-10 sm:py-14 md:grid-cols-[1fr_2fr] lg:py-20">
           <div><p className="editorial-kicker">03 / Profile</p><h2 id="about" tabIndex={-1}>About me</h2></div>
-          <div className="min-w-0 max-w-prose space-y-4 text-base text-muted sm:text-lg">
+          <div className="about-panel min-w-0 max-w-prose space-y-4 text-base text-muted sm:text-lg">
             {profile.about.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </section>

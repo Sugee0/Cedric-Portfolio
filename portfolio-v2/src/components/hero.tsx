@@ -21,7 +21,7 @@ export default function Hero() {
         <div className="portrait-frame">
           <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt={`Portrait of ${profile.name}`} />
         </div>
-        <figcaption className="portrait-caption font-mono text-muted">FIG. 01 — DEVELOPER PORTRAIT</figcaption>
+        <figcaption className="portrait-caption font-mono text-muted">COMPUTER SCIENCE / PHILIPPINES</figcaption>
       </figure>
     </section>
   );

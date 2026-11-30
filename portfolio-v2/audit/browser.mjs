@@ -180,8 +180,14 @@ try {
         assert.ok(await hero.evaluate(el => el.style.getPropertyValue("--studio-x").endsWith("%")));
         await hero.hover({ position: { x: 140, y: 110 } });
         const card = page.locator(".project-card").first();
-        await card.scrollIntoViewIfNeeded();
+        // Keep normal motion enabled, but finish the navigation scroll before testing pointer motion.
+        await card.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.mouse.move(2, 2);
         await card.hover({ position: { x: 60, y: 60 } });
+        const bounds = await card.boundingBox();
+        assert.ok(bounds);
+        await page.mouse.move(bounds.x + 75, bounds.y + 75);
         await page.waitForFunction(() => document.querySelector(".project-card")?.getAttribute("data-studio-active") === "true");
         assert.ok(await card.evaluate(el => el.style.getPropertyValue("--studio-rx").endsWith("deg")));
         await page.mouse.move(2, 2);

@@ -70,6 +70,7 @@ main h2 { font-family: var(--font-editorial); font-weight: 400; font-size: clamp
 .editorial-contact { background: var(--color-accent); color: white; padding-inline: clamp(1rem, 4vw, 3.5rem); }
 .editorial-contact .editorial-kicker, .editorial-contact .contact-accent { color: var(--color-lime); }
 .editorial-contact :focus-visible { outline-color: var(--color-lime); }
+.editorial-contact .contact-primary:focus-visible { outline-color: white; }
 .editorial-contact .contact-primary { background: var(--color-lime); color: var(--color-foreground); }
 .editorial-contact .contact-secondary { color: white; }
 @media (min-width: 40rem) { .portrait-stage { width: min(65%, 15rem); } }
@@ -82,7 +83,7 @@ main h2 { font-family: var(--font-editorial); font-weight: 400; font-size: clamp
   .portrait-stage { animation-delay: .12s; }
   .hero a, .project-preview img, .editorial-contact a, .editorial-contact button { transition: transform .2s ease, background-color .2s ease; }
   @media (hover: hover) { .hero a:hover, .editorial-contact button:hover { transform: translateY(-2px); } .project-preview:hover img { transform: scale(1.025); } }
-  @keyframes editorial-enter { from { opacity: .65; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes editorial-enter { from { opacity: 1; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   @supports (animation-timeline: view()) {
     .editorial-reveal { animation: editorial-scroll linear both; animation-timeline: view(); animation-range: entry 0% entry 20%; }
     @keyframes editorial-scroll { from { transform: translateY(8px); } to { transform: translateY(0); } }

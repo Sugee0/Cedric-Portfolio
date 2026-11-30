@@ -13,9 +13,14 @@ try {
   for (const width of [320, 375, 390, 640, 768, 1024, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
     const errors = [];
+    const policyEvents = new Set();
+    await page.exposeFunction("recordPolicyDirective", directive => { policyEvents.add(directive); });
+    await page.addInitScript(() => document.addEventListener("securitypolicyviolation", event => { if (event.disposition === "report") void window.recordPolicyDirective(event.effectiveDirective); }));
     page.on("pageerror", error => errors.push(error.message));
     try {
-      await page.goto(base);
+      const response = await page.goto(base);
+      assert.ok(response.headers()["content-security-policy-report-only"]?.includes("default-src 'self'"));
+      assert.ok(response.headers()["content-security-policy"]?.includes("frame-ancestors 'none'"));
       await page.locator("h1").waitFor();
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
@@ -58,10 +63,15 @@ try {
         await nav.waitFor({ state: "hidden" });
         await toggle.click();
       }
+      await nav.getByRole("link", { name: "Résumé", exact: true }).click();
+      await page.waitForFunction(() => location.hash === "#resume");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "resume");
+      if (width < 640) { await nav.waitFor({ state: "hidden" }); await toggle.click(); }
       await nav.getByRole("link", { name: "Contact", exact: true }).click();
       await page.waitForFunction(() => location.hash === "#contact" && document.querySelector('a[href="#contact"][aria-current="location"]'));
       assert.equal(await page.evaluate(() => document.activeElement?.id), "contact");
       const contact = page.getByRole("region", { name: "Contact", exact: true });
+      assert.equal(await contact.getByRole("status").evaluate(el => getComputedStyle(el).color), "rgb(255, 255, 255)");
       const mailto = await contact.getByRole("link", { name: "Open email app" }).getAttribute("href");
       const gmail = new URL(await contact.getByRole("link", { name: /Open Gmail/ }).getAttribute("href"));
       assert.equal(gmail.origin, "https://mail.google.com");
@@ -130,6 +140,7 @@ try {
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.deepEqual(errors, []);
+      console.log("CSP REPORT-ONLY " + engine + " " + width + ": " + (Array.from(policyEvents).sort().join(", ") || "none observed"));
       console.log("PASS " + engine + " viewport " + width + ": layout, navigation, keyboard, anchors, assets, 3 PDF downloads, contact, normal and reduced motion");
     } catch (error) {
       console.error("FAIL", engine, "viewport", width, await page.evaluate(() => ({ hash: location.hash, scrollY, active: document.querySelector("nav [aria-current]")?.textContent, headerHeight: document.querySelector(".site-header")?.getBoundingClientRect().height, workTop: document.getElementById("work")?.getBoundingClientRect().top, contactTop: document.getElementById("contact")?.getBoundingClientRect().top })));

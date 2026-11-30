@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 const links = [
   { id: "work", label: "Work" },
   { id: "about", label: "About" },
+  { id: "resume", label: "Résumé" },
   { id: "contact", label: "Contact" },
 ] as const;
 

@@ -75,8 +75,8 @@ export const profile: Profile = {
   name: "Cedric Joseph Dela Cruz",
   firstNames: "Cedric Joseph",
   surname: "Dela Cruz",
-  role: "Computer Science student & creative developer",
-  introduction: "I build practical software and explore data through code and visual design. My work includes a Python library catalog and a collaborative SQL and Power BI sales dashboard.",
+  role: "Computer Science student & aspiring software developer",
+  introduction: "I’m interested in software and web development, with a focus on building practical applications. My projects include a Python library catalog and a team sales dashboard.",
   about: [
     "I’m studying for a BS in Computer Science at City College of Angeles. What I enjoy most about coding is figuring out how to turn an idea into something someone can use.",
     "Outside the classroom, I draw by hand and make digital art.",
@@ -87,5 +87,6 @@ export const profile: Profile = {
 export const skills: readonly LabelValue[] = [
   ["Web development", "HTML, CSS, JavaScript"],
   ["Programming", "Python"],
-  ["Data analytics", "SQL, Excel, Power BI"],
+  ["Databases", "SQL, MySQL"],
+  ["Basic data tools", "Excel, Power BI"],
 ];

@@ -289,8 +289,7 @@ main h2 { font-weight: 700; letter-spacing: -.065em; }
   .hero-actions > a { justify-self: start; }
 }
 @media (min-width: 64rem) {
-  .bento-projects { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 1.25rem; }
-  .bento-projects .project-card:nth-child(2) { margin-top: 2rem; }
+  .bento-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 1.25rem; }
   .stack-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {

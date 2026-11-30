@@ -402,18 +402,3 @@ main h2 { font-weight: 700; letter-spacing: -.065em; }
 @media (prefers-reduced-motion:reduce) {
   .hero-atmosphere span, .editorial-rule, .portrait-corner, .work-heading, .academic-panel, .editorial-resume, .editorial-contact { animation:none !important; transform:none; }
 }
-
-.hero.project-first-intro {
-  min-height: 0;
-  padding-block: clamp(1.4rem, 4vw, 3.5rem) 1rem;
-}
-.project-first-intro .hero-name {
-  font-size: clamp(2.4rem, 6vw, 5rem);
-  line-height: 1.02;
-  letter-spacing: -.055em;
-}
-.project-first-links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
-.project-first-work { border-top: 1px solid var(--color-border); padding-top: 1rem; }
-.project-first-work h2 { font-size: clamp(1.45rem, 3vw, 2.25rem); }
-.project-first-work .bento-projects { margin-top: .9rem; }
-section[aria-labelledby="about"] .portrait-stage { margin: 1.5rem 0 0; max-width: 11rem; justify-self: start; }

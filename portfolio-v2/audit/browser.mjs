@@ -34,6 +34,10 @@ try {
       assertSecurityHeaders(response);
       await page.locator("h1").waitFor();
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.equal(await page.locator(".hero-line").evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.equal(await page.locator(".bento-projects article").count(), 2);
+      await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.hasAttribute("value"));
+      assert.ok(await page.locator("progress.scroll-progress").evaluate(el => el.value < .01));
       assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
       assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "none");
       await page.evaluate(() => document.fonts.ready);
@@ -63,6 +67,7 @@ try {
       await nav.getByRole("link", { name: "Work", exact: true }).click();
       await page.waitForFunction(() => location.hash === "#work" && document.querySelector(".site-header")?.getAttribute("data-compact") === "true");
       assert.equal(await page.evaluate(() => document.activeElement?.id), "work");
+      await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.value > 0);
       const header = await page.locator(".site-header").boundingBox();
       const heading = await page.locator("#work").boundingBox();
       assert.ok(header && heading && Math.abs(header.y) < 2 && heading.y >= header.height - 2, "sticky header must not cover work heading");
@@ -125,6 +130,8 @@ try {
       for (const summary of await page.getByText("Read case study", { exact: true }).all()) await summary.click();
       const dimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.ok(dimensions.actual <= dimensions.viewport + 1, JSON.stringify(dimensions));
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.value >= .99);
       const links = await page.locator("main a[href]").evaluateAll(nodes => nodes.map(n => n.getAttribute("href")));
       for (const href of links) {
         if (href.startsWith("#")) assert.ok(await page.locator(href).count(), href);
@@ -142,6 +149,7 @@ try {
         return { name: s.animationName, duration: parseFloat(s.animationDuration) };
       });
       assert.equal(motion.name, "editorial-enter");
+      assert.equal(await page.locator(".hero-line").evaluate(el => getComputedStyle(el).animationName), "studio-type");
       assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "portrait-orbit");
       assert.ok(motion.duration >= 0.5 && motion.duration <= 1);
       await page.locator(".hero-name").evaluate(async el => {

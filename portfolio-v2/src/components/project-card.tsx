@@ -9,7 +9,7 @@ export default function ProjectCard({ project, index }: { project: Project; inde
         <span aria-hidden="true" className="absolute bottom-2 right-2 rounded bg-background px-2 py-1 text-xs text-foreground">Full size ↗</span>
       </a>
       <div className="flex grow flex-col items-start gap-3 min-w-0 py-2">
-        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">{String(index + 1).padStart(2, "0")} / {project.stack}</p>
+        <p className="project-meta font-mono text-xs font-semibold uppercase tracking-wider text-accent"><span className="project-number">{String(index + 1).padStart(2, "0")}</span><span>{project.stack}</span></p>
         <h3 className="text-balance text-xl sm:text-2xl font-semibold leading-tight tracking-tight">{project.title}</h3>
         <p className="text-muted">{project.description}</p>
         <details className="w-full border-t border-border pt-2">
@@ -23,8 +23,8 @@ export default function ProjectCard({ project, index }: { project: Project; inde
             ))}
           </dl>
         </details>
-        <a href={project.url} className="mt-auto inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline underline-offset-4">
-          View source <span aria-hidden="true">↗</span><span className="sr-only"> for {project.title}</span>
+        <a href={project.url} className="source-link mt-auto inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline underline-offset-4">
+          View source <span className="action-arrow" aria-hidden="true">↗</span><span className="sr-only"> for {project.title}</span>
         </a>
       </div>
     </article>

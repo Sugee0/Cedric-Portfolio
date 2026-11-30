@@ -4,26 +4,31 @@ export default function AcademicWork() {
   return (
     <section aria-labelledby="academic" className="border-t border-border py-10 sm:py-14 lg:py-20">
       <p className="editorial-kicker">04 / Coursework</p>
-      <h2 id="academic" className="text-2xl font-semibold md:text-3xl">Academic work</h2>
-      <details className="mt-5 border border-border bg-surface px-3 sm:px-5">
-        <summary className="min-h-11 cursor-pointer py-4 font-semibold">Browse coursework</summary>
-        <div className="grid gap-6 border-t border-border py-5 md:grid-cols-2">
-          {Object.entries(coursework).map(([term, assignments]) => (
-            <div key={term}>
-              <h3 className="mb-2 text-xl font-semibold">{term}</h3>
-              <ul className="divide-y divide-border">
-                {assignments.map(([title, path]) => (
-                  <li key={path}>
-                    <a href={archive + encodeURI(path)} className="flex min-h-11 items-center py-2 text-accent underline underline-offset-4">
-                      {title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+      <div className="work-heading">
+        <h2 id="academic">Academic work</h2>
+        <p className="section-note">Coursework in data preparation, SQL and business intelligence.</p>
+      </div>
+      <div className="academic-grid mt-8">
+        {Object.entries(coursework).map(([term, assignments]) => (
+          <section key={term} aria-label={term} className="academic-panel">
+            <div className="academic-panel-heading">
+              <h3>{term}</h3>
+              <span className="academic-count">{assignments.length} tasks</span>
             </div>
-          ))}
-        </div>
-      </details>
+            <ul className="academic-list">
+              {assignments.map(([title, path], index) => (
+                <li key={path}>
+                  <a href={archive + encodeURI(path)} className="academic-link">
+                    <span className="academic-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="academic-title">{title}</span>
+                    <span className="academic-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </section>
   );
 }

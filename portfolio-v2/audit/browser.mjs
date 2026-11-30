@@ -34,7 +34,17 @@ try {
       assertSecurityHeaders(response);
       await page.locator("h1").waitFor();
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.equal(await page.locator(".hero-line").evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.equal(await page.locator(".bento-projects article").count(), 2);
+      assert.equal(await page.locator(".tech-icon").count(), 4);
+      assert.equal(await page.locator(".preview-window").count(), 2);
+      assert.equal(await page.locator(".hero-atmosphere span").first().evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.equal(await page.locator(".editorial-rule").evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
+      await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.hasAttribute("value"));
+      assert.ok(await page.locator("progress.scroll-progress").evaluate(el => el.value < .01));
       assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
+      assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "none");
       await page.evaluate(() => document.fonts.ready);
       const portrait = await page.locator(".portrait-stage").boundingBox();
       assert.ok(portrait && portrait.width > 0);
@@ -62,6 +72,7 @@ try {
       await nav.getByRole("link", { name: "Work", exact: true }).click();
       await page.waitForFunction(() => location.hash === "#work" && document.querySelector(".site-header")?.getAttribute("data-compact") === "true");
       assert.equal(await page.evaluate(() => document.activeElement?.id), "work");
+      await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.value > 0);
       const header = await page.locator(".site-header").boundingBox();
       const heading = await page.locator("#work").boundingBox();
       assert.ok(header && heading && Math.abs(header.y) < 2 && heading.y >= header.height - 2, "sticky header must not cover work heading");
@@ -120,10 +131,21 @@ try {
         assert.equal(await download.failure(), null);
         await download.delete();
       }
-      await page.getByText("Browse coursework", { exact: true }).click();
+      const academic = page.getByRole("region", { name: "Academic work", exact: true });
+      assert.equal(await academic.locator("details, summary").count(), 0, "Coursework must not be collapsed");
+      const midterms = academic.getByRole("region", { name: "Midterms", exact: true });
+      const finals = academic.getByRole("region", { name: "Finals", exact: true });
+      assert.equal(await midterms.getByRole("link").count(), 3);
+      assert.equal(await finals.getByRole("link").count(), 6);
+      for (const link of await academic.getByRole("link").all()) {
+        assert.ok(await link.isVisible(), "Coursework links must be visible without interaction");
+        assert.ok((await link.getAttribute("href")).startsWith("https://github.com/Sugee0/Cedric-Portfolio/tree/main/"));
+      }
       for (const summary of await page.getByText("Read case study", { exact: true }).all()) await summary.click();
       const dimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.ok(dimensions.actual <= dimensions.viewport + 1, JSON.stringify(dimensions));
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.value >= .99);
       const links = await page.locator("main a[href]").evaluateAll(nodes => nodes.map(n => n.getAttribute("href")));
       for (const href of links) {
         if (href.startsWith("#")) assert.ok(await page.locator(href).count(), href);
@@ -141,6 +163,9 @@ try {
         return { name: s.animationName, duration: parseFloat(s.animationDuration) };
       });
       assert.equal(motion.name, "editorial-enter");
+      assert.equal(await page.locator(".editorial-rule").evaluate(el => getComputedStyle(el).animationName), "studio-rule");
+      assert.equal(await page.locator(".hero-line").evaluate(el => getComputedStyle(el).animationName), "studio-type");
+      assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "portrait-orbit");
       assert.ok(motion.duration >= 0.5 && motion.duration <= 1);
       await page.locator(".hero-name").evaluate(async el => {
         await Promise.all(el.getAnimations().map(animation => animation.finished));
@@ -148,7 +173,34 @@ try {
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).opacity), "1");
       const normalDimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.ok(normalDimensions.actual <= normalDimensions.viewport + 1, JSON.stringify(normalDimensions));
+      if (width >= 1024 && await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)) {
+        const hero = page.locator(".hero");
+        await hero.hover({ position: { x: 90, y: 90 } });
+        await page.waitForFunction(() => document.querySelector(".hero")?.getAttribute("data-studio-active") === "true");
+        assert.ok(await hero.evaluate(el => el.style.getPropertyValue("--studio-x").endsWith("%")));
+        await hero.hover({ position: { x: 140, y: 110 } });
+        const card = page.locator(".project-card").first();
+        // Keep normal motion enabled, but finish the navigation scroll before testing pointer motion.
+        await card.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.mouse.move(2, 2);
+        await card.hover({ position: { x: 60, y: 60 } });
+        const bounds = await card.boundingBox();
+        assert.ok(bounds);
+        await page.mouse.move(bounds.x + 75, bounds.y + 75);
+        await page.waitForFunction(() => document.querySelector(".project-card")?.getAttribute("data-studio-active") === "true");
+        assert.ok(await card.evaluate(el => el.style.getPropertyValue("--studio-rx").endsWith("deg")));
+        await page.mouse.move(2, 2);
+        await page.waitForFunction(() => !document.querySelector("[data-studio-active]"));
+        const skill = page.locator(".stack-card").first();
+        await skill.hover();
+        assert.equal(await skill.locator(".tech-icon").evaluate(el => getComputedStyle(el).animationName), "studio-icon");
+      } else if (width < 1024) {
+        assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
+      }
       await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.waitForFunction(() => !document.querySelector("[data-studio-active]"));
+      assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.deepEqual(errors, []);
       console.log("CSP REPORT-ONLY " + engine + " " + width + ": " + (Array.from(policyEvents).sort().join(", ") || "none observed"));

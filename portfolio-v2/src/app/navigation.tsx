@@ -15,12 +15,15 @@ export default function Navigation() {
   const [active, setActive] = useState("");
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const progress = useRef<HTMLProgressElement>(null);
 
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       setCompact(window.scrollY > 32);
+      const travel = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress.current) progress.current.value = travel > 0 ? Math.min(1, Math.max(0, window.scrollY / travel)) : 0;
       // Match the CSS anchor clearance, including after the header shrinks.
       const clearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const offset = Math.max(clearance, (header.current?.getBoundingClientRect().height ?? 64) + 24) + 2;
@@ -82,6 +85,7 @@ export default function Navigation() {
           ))}
         </nav>
       </div>
+      <progress ref={progress} className="scroll-progress" max={1} aria-hidden="true" />
     </header>
   );
 }

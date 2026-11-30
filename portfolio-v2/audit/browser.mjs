@@ -80,6 +80,20 @@ try {
       });
       await contact.getByRole("button", { name: "Copy email" }).click();
       await contact.getByRole("status").getByText("Could not copy automatically.", { exact: false }).waitFor();
+      const resumePath = "/Cedric_Dela_Cruz_Resume.pdf";
+      const resume = await page.request.get(base + resumePath);
+      assert.ok(resume.ok(), "Public resume PDF must exist");
+      assert.match(resume.headers()["content-type"] ?? "", /^application\/pdf\b/i);
+      assert.equal((await resume.body()).subarray(0, 5).toString(), "%PDF-");
+      const resumeLinks = page.locator('a[download][href="' + resumePath + '"]');
+      assert.equal(await resumeLinks.count(), 2);
+      for (const link of await resumeLinks.all()) {
+        assert.equal(await link.getAttribute("download"), "Cedric_Dela_Cruz_Resume.pdf");
+        const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+        assert.equal(download.suggestedFilename(), "Cedric_Dela_Cruz_Resume.pdf");
+        assert.equal(await download.failure(), null);
+        await download.delete();
+      }
       await page.getByText("Browse coursework", { exact: true }).click();
       for (const summary of await page.getByText("Read case study", { exact: true }).all()) await summary.click();
       const dimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));

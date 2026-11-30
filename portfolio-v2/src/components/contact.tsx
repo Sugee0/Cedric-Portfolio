@@ -28,6 +28,7 @@ export default function Contact() {
       <p role="status" className="mt-2 min-h-6 text-sm text-muted">{status}</p>
       <div className="flex flex-wrap items-center gap-x-6">
         <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">Open email app</a>
+        <a href="/Cedric_Dela_Cruz_Resume.pdf" download="Cedric_Dela_Cruz_Resume.pdf" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">Download Résumé (PDF)</a>
         <a href={profile.github} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">GitHub profile</a>
       </div>
     </section>

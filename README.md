@@ -80,7 +80,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and [release guidance](docs
 
 ## Future development
 
-- Résumé PDF download when a verified résumé is available.
+- Keep the public résumé PDF up to date.
 - Additional projects and case studies.
 - Academic privacy review, repository security settings and real-device testing.
 
@@ -89,3 +89,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release history and [release guidance](docs
 [GitHub profile](https://github.com/Sugee0) · [Contact via portfolio](https://cedric-portfolio-v2.vercel.app/#contact)
 
 No explicit repository-wide license has been selected. Third-party datasets, academic materials and personal photographs may have separate rights; do not assume permission to redistribute them.
+
+## Public résumé
+
+The approved public PDF (without personal phone number) is stored at `portfolio-v2/public/Cedric_Dela_Cruz_Resume.pdf` relative to the repository root. Replace only with an approved public-safe version. Browser CI checks both download links and validates the PDF response.

@@ -8,6 +8,7 @@
 - Extracted focused server components and explicit portfolio content types.
 - Documented the CI-tested Node.js 22 development baseline and remaining hosting alignment.
 - Expanded CI to Chromium, Firefox and WebKit; retained audit reports and updated pinned GitHub Actions.
+- Added Gmail compose and copy-email alternatives to native email links.
 - Academic migration and résumé publication remain deferred; no license granted.
 
 ## Portfolio V2 — production release (2026-11-29)

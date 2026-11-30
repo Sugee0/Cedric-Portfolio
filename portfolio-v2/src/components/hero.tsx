@@ -1,0 +1,25 @@
+import Image from "next/image";
+import { email, profile } from "../content/portfolio";
+
+export default function Hero() {
+  return (
+    <section aria-label="Introduction" className="hero grid grid-cols-1 items-center gap-6 py-8 sm:py-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:py-20">
+      <div className="min-w-0">
+        <p className="hero-role mb-3 font-mono text-sm sm:mb-5">{profile.role}</p>
+        <h1 className="hero-name">{profile.firstNames}<br /><span className="surname">{profile.surname}</span></h1>
+        <p className="mt-4 max-w-md text-base sm:mt-6 sm:text-lg">
+          {profile.introduction}
+        </p>
+        <div className="mt-6 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:gap-4">
+          <a href="#work" className="hero-action inline-flex min-h-12 items-center justify-center gap-4 px-5 font-bold hover:underline">View my work <span aria-hidden="true">↗</span></a>
+          <a href={`mailto:${email}`} className="inline-flex min-h-12 items-center justify-center border border-current px-5 hover:underline">Email me</a>
+        </div>
+      </div>
+      <div className="portrait-stage">
+        <div className="portrait-frame">
+          <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt={`Portrait of ${profile.name}`} />
+        </div>
+      </div>
+    </section>
+  );
+}

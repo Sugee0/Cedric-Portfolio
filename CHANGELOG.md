@@ -1,0 +1,16 @@
+# Changelog
+
+## Unreleased — repository professionalization
+
+- Improved repository presentation and documentation.
+- Archived legacy static websites; retained academic files and existing links.
+- Added security policy, Dependabot configuration and root ignore rules.
+- Extracted focused server components and explicit portfolio content types.
+- Documented the CI-tested Node.js 22 development baseline and remaining hosting alignment.
+- Academic migration and résumé publication remain deferred; no license granted.
+
+## Portfolio V2 — production release (2026-11-29)
+
+- Responsive Next.js portfolio, keyboard navigation and project case studies.
+- SEO metadata, baseline security headers and automated quality checks.
+- Released through pull request #6 at main commit 8eff056.

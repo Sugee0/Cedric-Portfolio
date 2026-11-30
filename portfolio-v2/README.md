@@ -4,7 +4,7 @@ Next.js App Router, strict TypeScript, Tailwind CSS and ESLint. Academic coursew
 
 ## Local development
 
-Use Node.js 22 LTS or newer and npm. From this directory:
+Use Node.js 22 (the CI-tested baseline, recorded in .nvmrc) and npm. Production currently uses Node.js 26.x on Vercel; runtime alignment requires a separately verified hosting change. From this directory:
 
 ```sh
 npm ci
@@ -29,7 +29,7 @@ The live production application is hosted at https://cedric-portfolio-v2.vercel.
 
 ## Architecture and security
 
-Content lives in src/content/portfolio.ts. The homepage renders it; navigation is the only React client component; native details elements provide expandable content. Contact uses mailto and GitHub links, not a server form. Security headers are configured in next.config.ts. CSP is a limited baseline, not a strict script policy. CI runs npm audit --audit-level=moderate; run it locally to inspect current dependency advisories.
+Content lives in src/content/portfolio.ts. The homepage composes Hero, ProjectCard and AcademicWork server components from src/components/. Navigation is the only React client component; native details elements provide expandable content. Contact uses mailto and GitHub links, not a server form. Security headers are configured in next.config.ts. CSP is a limited baseline, not a strict script policy. CI runs npm audit --audit-level=moderate; run it locally to inspect current dependency advisories.
 
 ## Future development
 

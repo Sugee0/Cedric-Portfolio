@@ -28,7 +28,8 @@ Personal portfolio showcasing software development, data analytics and academic 
 .github/workflows/    # Automated quality checks
 portfolio-v2/         # Active production application
   src/app/            # Routes, layout, navigation and styles
-  src/content/        # Portfolio content
+  src/content/        # Typed portfolio content
+  src/components/     # Focused server components
   public/             # WebP portrait and project screenshots
   tests/              # Content integrity tests
   audit/              # Browser and Lighthouse checks
@@ -41,7 +42,7 @@ The legacy static websites and original assets are preserved in the [archive bra
 
 ## Local development
 
-Use Node.js 22 or newer and npm.
+Use Node.js 22, matching CI and portfolio-v2/.nvmrc, and npm. Production runtime alignment is tracked in [release guidance](docs/release.md).
 
 ```sh
 cd portfolio-v2
@@ -72,6 +73,10 @@ Vercel builds the Next.js application from `portfolio-v2/`. Production uses `mai
 ## Security
 
 See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [security governance](docs/security-governance.md) for repository controls. Dependency updates are configured through Dependabot; activation requires the configuration on the default branch.
+
+## Releases
+
+See [CHANGELOG.md](CHANGELOG.md) for release history and [release guidance](docs/release.md) for verification and rollback.
 
 ## Future development
 

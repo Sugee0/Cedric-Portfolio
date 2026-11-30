@@ -3,8 +3,9 @@ import { archive, coursework } from "../content/portfolio";
 export default function AcademicWork() {
   return (
     <section aria-labelledby="academic" className="border-t border-border py-10 sm:py-14 lg:py-20">
+      <p className="editorial-kicker">04 / Coursework</p>
       <h2 id="academic" className="text-2xl font-semibold md:text-3xl">Academic work</h2>
-      <details className="mt-5 rounded-xl border border-border bg-surface px-3 sm:px-5">
+      <details className="mt-5 border border-border bg-surface px-3 sm:px-5">
         <summary className="min-h-11 cursor-pointer py-4 font-semibold">Browse coursework</summary>
         <div className="grid gap-6 border-t border-border py-5 md:grid-cols-2">
           {Object.entries(coursework).map(([term, assignments]) => (

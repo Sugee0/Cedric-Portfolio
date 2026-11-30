@@ -17,7 +17,12 @@ try {
     try {
       await page.goto(base);
       await page.locator("h1").waitFor();
+      assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
       await page.evaluate(() => document.fonts.ready);
+      const portrait = await page.locator(".portrait-stage").boundingBox();
+      assert.ok(portrait && portrait.width > 0);
+      if (width < 640) assert.ok(portrait.width <= 176.5, "Mobile portrait must stay compact");
       const nav = page.getByRole("navigation", { name: "Main navigation" });
       const toggle = page.getByRole("button", { name: "Open navigation" });
       assert.equal(await toggle.isVisible(), width < 640);
@@ -86,7 +91,7 @@ try {
       assert.match(resume.headers()["content-type"] ?? "", /^application\/pdf\b/i);
       assert.equal((await resume.body()).subarray(0, 5).toString(), "%PDF-");
       const resumeLinks = page.locator('a[download][href="' + resumePath + '"]');
-      assert.equal(await resumeLinks.count(), 2);
+      assert.equal(await resumeLinks.count(), 3);
       for (const link of await resumeLinks.all()) {
         assert.equal(await link.getAttribute("download"), "Cedric_Dela_Cruz_Resume.pdf");
         const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
@@ -107,7 +112,25 @@ try {
       }
       assert.deepEqual(errors, []);
       await page.screenshot({ path: "audit-reports/" + engine + "/" + width + ".png", fullPage: true });
-      console.log("PASS " + engine + " viewport " + width + ": layout, navigation, keyboard, anchors, assets and contact format");
+      // Verify the progressive motion layer independently of the reduced-motion scenario.
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(base);
+      const motion = await page.locator(".hero-name").evaluate(el => {
+        const s = getComputedStyle(el);
+        return { name: s.animationName, duration: parseFloat(s.animationDuration) };
+      });
+      assert.equal(motion.name, "editorial-enter");
+      assert.ok(motion.duration >= 0.5 && motion.duration <= 1);
+      await page.locator(".hero-name").evaluate(async el => {
+        await Promise.all(el.getAnimations().map(animation => animation.finished));
+      });
+      assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).opacity), "1");
+      const normalDimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
+      assert.ok(normalDimensions.actual <= normalDimensions.viewport + 1, JSON.stringify(normalDimensions));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.deepEqual(errors, []);
+      console.log("PASS " + engine + " viewport " + width + ": layout, navigation, keyboard, anchors, assets, 3 PDF downloads, contact, normal and reduced motion");
     } catch (error) {
       console.error("FAIL", engine, "viewport", width, await page.evaluate(() => ({ hash: location.hash, scrollY, active: document.querySelector("nav [aria-current]")?.textContent, headerHeight: document.querySelector(".site-header")?.getBoundingClientRect().height, workTop: document.getElementById("work")?.getBoundingClientRect().top, contactTop: document.getElementById("contact")?.getBoundingClientRect().top })));
       await page.screenshot({ path: "audit-reports/" + engine + "/failure-" + width + ".png", fullPage: true });

@@ -1,32 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 // Decorative enhancement only: static content and native links remain usable without JS.
 export default function StudioEffects() {
-  const halo = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const node = halo.current;
-    if (!node) return;
-    const media = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    const controller = new AbortController();
-    const options = { passive: true, signal: controller.signal };
-    function hide() { node?.removeAttribute("data-visible"); }
-    function follow(event: PointerEvent) {
-      if (!node || !media.matches || event.pointerType !== "mouse") { hide(); return; }
-      node.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-      node.toggleAttribute("data-interactive", !!(event.target instanceof Element && event.target.closest("a, button, summary")));
-      node.setAttribute("data-visible", "");
-    }
-    document.addEventListener("pointermove", follow, options);
-    document.documentElement.addEventListener("pointerleave", hide, options);
-    for (const event of ["keydown", "pointercancel", "visibilitychange"]) document.addEventListener(event, hide, options);
-    window.addEventListener("blur", hide, options);
-    window.addEventListener("scroll", hide, options);
-    media.addEventListener("change", hide, options);
-    return () => controller.abort();
-  }, []);
-
   useEffect(() => {
     const media = window.matchMedia("(min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     const surfaces = Array.from(document.querySelectorAll<HTMLElement>("[data-studio-surface]"));
@@ -92,5 +69,5 @@ export default function StudioEffects() {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
-  return <span ref={halo} aria-hidden="true" className="cursor-halo" />;
+  return null;
 }

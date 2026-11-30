@@ -20,6 +20,14 @@ try {
     try {
       const response = await page.goto(base);
       assert.ok(response.headers()["content-security-policy-report-only"]?.includes("default-src 'self'"));
+      assert.match(response.headers()["content-security-policy-report-only"], /(?:^|;\s*)script-src 'self';/);
+      for (const [name, expected] of Object.entries({
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()"
+      })) assert.equal(response.headers()[name], expected);
+      assert.equal(response.headers()["x-powered-by"], undefined);
       assert.ok(response.headers()["content-security-policy"]?.includes("frame-ancestors 'none'"));
       await page.locator("h1").waitFor();
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");

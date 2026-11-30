@@ -17,6 +17,8 @@ try {
     try {
       await page.goto(base);
       await page.locator("h1").waitFor();
+      assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
       await page.evaluate(() => document.fonts.ready);
       const nav = page.getByRole("navigation", { name: "Main navigation" });
       const toggle = page.getByRole("button", { name: "Open navigation" });
@@ -86,7 +88,7 @@ try {
       assert.match(resume.headers()["content-type"] ?? "", /^application\/pdf\b/i);
       assert.equal((await resume.body()).subarray(0, 5).toString(), "%PDF-");
       const resumeLinks = page.locator('a[download][href="' + resumePath + '"]');
-      assert.equal(await resumeLinks.count(), 2);
+      assert.equal(await resumeLinks.count(), 3);
       for (const link of await resumeLinks.all()) {
         assert.equal(await link.getAttribute("download"), "Cedric_Dela_Cruz_Resume.pdf");
         const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);

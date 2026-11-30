@@ -29,7 +29,7 @@ jobs:
       - run: npm audit --audit-level=moderate
       - run: npm run build
         env:
-          VERCEL_ENV: preview
+          PORTFOLIO_CSP_AUDIT: '1'
       - name: Generate trusted build script hashes
         run: node audit/generate-csp-hashes.mjs
       - name: Install isolated browser audit tools

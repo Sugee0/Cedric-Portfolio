@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { scriptHashes, hashPolicy } from "./csp-hashes.mjs";
 
 // Preview only. Never alter a production build, even if CI flags are present.
-if (process.env.VERCEL_ENV !== "preview") {
-  console.log("CSP PREVIEW skipped outside preview");
+if (process.env.VERCEL || process.env.VERCEL_ENV || process.env.PORTFOLIO_CSP_AUDIT !== "1") {
+  console.log("CSP LOCAL AUDIT skipped");
   process.exit(0);
 }
 const root = ".next/server/app";

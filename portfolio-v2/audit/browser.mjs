@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 const require = createRequire(join(process.env.AUDIT_TOOLS, "package.json"));
-const { chromium } = require("playwright");
+const playwright = require("playwright");
+const engine = process.argv[2] ?? "chromium";
+assert.ok(["chromium", "firefox", "webkit"].includes(engine), "Unsupported browser engine");
 const base = "http://127.0.0.1:3000";
-const browser = await chromium.launch();
-await mkdir("audit-reports", { recursive: true });
+const browser = await playwright[engine].launch();
+await mkdir("audit-reports/" + engine, { recursive: true });
 try {
   for (const width of [320, 375, 390, 640, 768, 1024, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
@@ -66,11 +68,11 @@ try {
         else assert.equal(new URL(href).hostname, "github.com");
       }
       assert.deepEqual(errors, []);
-      await page.screenshot({ path: "audit-reports/" + width + ".png", fullPage: true });
-      console.log("PASS viewport " + width + ": layout, navigation, keyboard, anchors, assets and contact format");
+      await page.screenshot({ path: "audit-reports/" + engine + "/" + width + ".png", fullPage: true });
+      console.log("PASS " + engine + " viewport " + width + ": layout, navigation, keyboard, anchors, assets and contact format");
     } catch (error) {
-      console.error("FAIL viewport", width, await page.evaluate(() => ({ hash: location.hash, scrollY, active: document.querySelector("nav [aria-current]")?.textContent, headerHeight: document.querySelector(".site-header")?.getBoundingClientRect().height, workTop: document.getElementById("work")?.getBoundingClientRect().top, contactTop: document.getElementById("contact")?.getBoundingClientRect().top })));
-      await page.screenshot({ path: "audit-reports/failure-" + width + ".png", fullPage: true });
+      console.error("FAIL", engine, "viewport", width, await page.evaluate(() => ({ hash: location.hash, scrollY, active: document.querySelector("nav [aria-current]")?.textContent, headerHeight: document.querySelector(".site-header")?.getBoundingClientRect().height, workTop: document.getElementById("work")?.getBoundingClientRect().top, contactTop: document.getElementById("contact")?.getBoundingClientRect().top })));
+      await page.screenshot({ path: "audit-reports/" + engine + "/failure-" + width + ".png", fullPage: true });
       throw error;
     } finally { await page.close(); }
   }

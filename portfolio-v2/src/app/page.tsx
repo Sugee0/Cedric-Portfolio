@@ -1,9 +1,10 @@
 import Hero from "../components/hero";
 import ProjectCard from "../components/project-card";
 import AcademicWork from "../components/academic-work";
+import Contact from "../components/contact";
 import Navigation from "./navigation";
 
-import { projects, email, profile, skills } from "../content/portfolio";
+import { projects, profile, skills } from "../content/portfolio";
 
 const container = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
@@ -41,13 +42,7 @@ export default function Home() {
           </div>
         </section>
         <AcademicWork />
-        <section aria-labelledby="contact" className="border-t border-border py-10 sm:py-14 lg:py-20">
-          <h2 id="contact" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Contact</h2>
-          <div className="mt-6 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
-            <a href={`mailto:${email}`} className="inline-flex min-h-11 max-w-full items-center [overflow-wrap:anywhere] text-accent underline underline-offset-4">{email}</a>
-            <a href={profile.github} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">GitHub profile</a>
-          </div>
-        </section>
+        <Contact />
       </main>
       <footer className="border-t border-border">
         <div className={container + " flex flex-wrap items-center justify-between gap-x-6 py-4 text-sm text-muted"}>

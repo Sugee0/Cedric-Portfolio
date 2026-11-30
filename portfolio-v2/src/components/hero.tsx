@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { email, profile } from "../content/portfolio";
+import { profile } from "../content/portfolio";
 
 export default function Hero() {
   return (
@@ -12,7 +12,7 @@ export default function Hero() {
         </p>
         <div className="mt-6 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:gap-4">
           <a href="#work" className="hero-action inline-flex min-h-12 items-center justify-center gap-4 px-5 font-bold hover:underline">View my work <span aria-hidden="true">↗</span></a>
-          <a href={`mailto:${email}`} className="inline-flex min-h-12 items-center justify-center border border-current px-5 hover:underline">Email me</a>
+          <a href="#contact" className="inline-flex min-h-12 items-center justify-center border border-current px-5 hover:underline">Email me</a>
         </div>
       </div>
       <div className="portrait-stage">

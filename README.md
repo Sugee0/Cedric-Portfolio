@@ -68,7 +68,7 @@ The [Phase 5 CI](https://github.com/Sugee0/Cedric-Portfolio/actions/runs/4636757
 
 ## Deployment and architecture
 
-Vercel builds the Next.js application from `portfolio-v2/`. Production uses `main`; feature branches are reviewed via preview deployments and pull requests. The homepage is statically rendered, portfolio content is centralized, and navigation is a client component. Contact uses email and GitHub links rather than a backend form. See [application documentation](portfolio-v2/README.md) for further details.
+Vercel builds the Next.js application from `portfolio-v2/`. Production uses `main`; feature branches are reviewed via preview deployments and pull requests. The homepage is statically rendered, portfolio content is centralized, and navigation is a client component. Contact offers Gmail compose, copy email, native email and GitHub links rather than a backend form. See [application documentation](portfolio-v2/README.md) for further details.
 
 ## Security
 

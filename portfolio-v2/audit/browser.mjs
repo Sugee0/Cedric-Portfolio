@@ -56,6 +56,30 @@ try {
       await nav.getByRole("link", { name: "Contact", exact: true }).click();
       await page.waitForFunction(() => location.hash === "#contact" && document.querySelector('a[href="#contact"][aria-current="location"]'));
       assert.equal(await page.evaluate(() => document.activeElement?.id), "contact");
+      const contact = page.getByRole("region", { name: "Contact", exact: true });
+      const mailto = await contact.getByRole("link", { name: "Open email app" }).getAttribute("href");
+      const gmail = new URL(await contact.getByRole("link", { name: /Open Gmail/ }).getAttribute("href"));
+      assert.equal(gmail.origin, "https://mail.google.com");
+      assert.equal(gmail.pathname, "/mail/");
+      assert.equal(gmail.searchParams.get("view"), "cm");
+      assert.equal(gmail.searchParams.get("to"), mailto.slice(7));
+      assert.equal(await page.getByRole("link", { name: "Email me", exact: true }).getAttribute("href"), "#contact");
+      // Stub the platform clipboard API to verify UI behavior across engines.
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+          writeText: async text => { window.__copiedEmail = text; }
+        } });
+      });
+      await contact.getByRole("button", { name: "Copy email" }).click();
+      await contact.getByRole("status").getByText("Email copied.", { exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => window.__copiedEmail), mailto.slice(7));
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+          writeText: async () => { throw new Error("Clipboard denied"); }
+        } });
+      });
+      await contact.getByRole("button", { name: "Copy email" }).click();
+      await contact.getByRole("status").getByText("Could not copy automatically.", { exact: false }).waitFor();
       await page.getByText("Browse coursework", { exact: true }).click();
       for (const summary of await page.getByText("Read case study", { exact: true }).all()) await summary.click();
       const dimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
@@ -65,7 +89,7 @@ try {
         if (href.startsWith("#")) assert.ok(await page.locator(href).count(), href);
         else if (href.startsWith("/")) assert.ok((await page.request.get(base + href)).ok(), href);
         else if (href.startsWith("mailto:")) assert.match(href, /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/);
-        else assert.equal(new URL(href).hostname, "github.com");
+        else assert.ok(["github.com", "mail.google.com"].includes(new URL(href).hostname), href);
       }
       assert.deepEqual(errors, []);
       await page.screenshot({ path: "audit-reports/" + engine + "/" + width + ".png", fullPage: true });

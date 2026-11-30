@@ -58,10 +58,15 @@ try {
         await nav.waitFor({ state: "hidden" });
         await toggle.click();
       }
+      await nav.getByRole("link", { name: "Résumé", exact: true }).click();
+      await page.waitForFunction(() => location.hash === "#resume");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "resume");
+      if (width < 640) { await nav.waitFor({ state: "hidden" }); await toggle.click(); }
       await nav.getByRole("link", { name: "Contact", exact: true }).click();
       await page.waitForFunction(() => location.hash === "#contact" && document.querySelector('a[href="#contact"][aria-current="location"]'));
       assert.equal(await page.evaluate(() => document.activeElement?.id), "contact");
       const contact = page.getByRole("region", { name: "Contact", exact: true });
+      assert.equal(await contact.getByRole("status").evaluate(el => getComputedStyle(el).color), "rgb(255, 255, 255)");
       const mailto = await contact.getByRole("link", { name: "Open email app" }).getAttribute("href");
       const gmail = new URL(await contact.getByRole("link", { name: /Open Gmail/ }).getAttribute("href"));
       assert.equal(gmail.origin, "https://mail.google.com");

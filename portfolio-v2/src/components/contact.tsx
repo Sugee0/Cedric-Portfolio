@@ -27,7 +27,7 @@ export default function Contact() {
         <a href={gmail} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center contact-primary px-5 font-semibold hover:underline">Open Gmail <span className="ml-2" aria-hidden="true">↗</span><span className="sr-only"> (new tab)</span></a>
         <button type="button" onClick={copyEmail} className="inline-flex min-h-12 cursor-pointer items-center justify-center border border-current px-5 font-semibold contact-secondary hover:underline">Copy email</button>
       </div>
-      <p role="status" className="mt-2 min-h-6 text-sm text-muted">{status}</p>
+      <p role="status" className="mt-2 min-h-6 text-sm text-white">{status}</p>
       <div className="flex flex-wrap items-center gap-x-6">
         <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center contact-secondary underline underline-offset-4">Open email app</a>
         <a href="/Cedric_Dela_Cruz_Resume.pdf" download="Cedric_Dela_Cruz_Resume.pdf" className="inline-flex min-h-11 items-center contact-secondary underline underline-offset-4">Download Résumé (PDF)</a>

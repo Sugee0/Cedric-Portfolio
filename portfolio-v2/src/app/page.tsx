@@ -46,7 +46,7 @@ export default function Home() {
         </section>
         <AcademicWork />
         <section aria-labelledby="resume" className="editorial-resume grid items-center gap-5 p-5 sm:grid-cols-[1fr_auto] sm:p-8 lg:p-10">
-          <div><p className="editorial-kicker">05 / Résumé</p><h2 id="resume">The full picture.</h2><p className="mt-3 max-w-prose">Download my résumé for a summary of my education, projects and technical skills.</p></div>
+          <div><p className="editorial-kicker">05 / Résumé</p><h2 id="resume" tabIndex={-1}>The full picture.</h2><p className="mt-3 max-w-prose">Download my résumé for a summary of my education, projects and technical skills.</p></div>
           <a href="/Cedric_Dela_Cruz_Resume.pdf" download="Cedric_Dela_Cruz_Resume.pdf" className="hero-action inline-flex min-h-12 items-center justify-center gap-2 px-5 font-semibold hover:underline">Download Résumé (PDF) <span aria-hidden="true">↓</span></a>
         </section>
         <Contact />

@@ -33,7 +33,7 @@ Content lives in src/content/portfolio.ts. The homepage composes Hero, ProjectCa
 
 ## Future development
 
-- Résumé PDF download (deferred by user request).
+- Keep the public résumé PDF up to date.
 - Real-device accessibility testing.
 
 ## Continuous verification
@@ -43,3 +43,7 @@ The GitHub Actions workflow checks lint, TypeScript (including tests), content t
 ## Browser release gate
 
 CI runs Playwright Chromium, Firefox and WebKit at 320, 375, 390, 640, 768, 1024 and 1440px against a locally served production build, then Lighthouse mobile and desktop. Thresholds: performance 90, accessibility 95, best practices 95, SEO 95. External GitHub links are checked separately against repository evidence; browser checks validate destination format and simulated clipboard success/failure, not email delivery or system clipboard permissions. Tools are isolated from application dependencies. Browser screenshots and Lighthouse JSON reports are retained as the portfolio-audit-reports workflow artifact for 14 days, including reports generated before a failure.
+
+## Public résumé
+
+The approved public PDF (without personal phone number) is stored at `portfolio-v2/public/Cedric_Dela_Cruz_Resume.pdf` relative to the repository root. Replace only with an approved public-safe version. Browser CI checks both download links and validates the PDF response.

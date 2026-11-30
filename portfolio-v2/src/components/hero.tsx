@@ -13,6 +13,7 @@ export default function Hero() {
         <div className="mt-6 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:gap-4">
           <a href="#work" className="hero-action inline-flex min-h-12 items-center justify-center gap-4 px-5 font-bold hover:underline">View my work <span aria-hidden="true">↗</span></a>
           <a href="#contact" className="inline-flex min-h-12 items-center justify-center border border-current px-5 hover:underline">Email me</a>
+          <a href="/Cedric_Dela_Cruz_Resume.pdf" download="Cedric_Dela_Cruz_Resume.pdf" className="inline-flex min-h-12 items-center justify-center gap-2 border border-current px-5 font-semibold hover:underline">Download Résumé <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <div className="portrait-stage">

@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased — repository professionalization
+## Unreleased — résumé download
+
+- Add public, one-page résumé PDF download links in the hero and contact sections.
+- Verify PDF response and download events across all three browser engines.
+
+## Repository professionalization
 
 - Improved repository presentation and documentation.
 - Archived legacy static websites; retained academic files and existing links.
@@ -9,7 +14,7 @@
 - Documented the CI-tested Node.js 22 development baseline and remaining hosting alignment.
 - Expanded CI to Chromium, Firefox and WebKit; retained audit reports and updated pinned GitHub Actions.
 - Added Gmail compose and copy-email alternatives to native email links.
-- Academic migration and résumé publication remain deferred; no license granted.
+- Academic migration remains deferred; no license granted.
 
 ## Portfolio V2 — production release (2026-11-29)
 

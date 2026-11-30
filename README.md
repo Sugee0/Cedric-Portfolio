@@ -69,6 +69,10 @@ The [release CI](https://github.com/Sugee0/Cedric-Portfolio/actions/runs/4625407
 
 Vercel builds the Next.js application from `portfolio-v2/`. Production uses `main`; feature branches are reviewed via preview deployments and pull requests. The homepage is statically rendered, portfolio content is centralized, and navigation is a client component. Contact uses email and GitHub links rather than a backend form. See [application documentation](portfolio-v2/README.md) for further details.
 
+## Security
+
+See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [security governance](docs/security-governance.md) for repository controls. Dependency updates are configured through Dependabot; activation requires the configuration on the default branch.
+
 ## Future development
 
 - Résumé PDF download when a verified résumé is available.

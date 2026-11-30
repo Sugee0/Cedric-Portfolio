@@ -10,7 +10,7 @@
 
 ## Maintainer settings checklist
 
-Phase 8 verification: main is protected by active ruleset 28376750, targeting the default branch with no bypass actors. Pull requests, conversation resolution, deletion restriction and force-push blocking are enabled. The required-status-check list is empty and strict up-to-date checking is disabled; the maintainer must configure quality and strict checking. Secret-scanning settings remain unverified.
+At the time of review, main reports protected=false and the repository rulesets endpoint returns no rulesets. The connector cannot change these settings or confirm secret-scanning settings.
 
 1. Settings > Rules > Rulesets: create a branch ruleset targeting main. Require a pull request, require the quality check from a successful PR run, block force pushes and deletion, and set enforcement active. For a solo maintainer, avoid requiring an unavailable second reviewer. Verify the exact check name in a PR before making it required.
 2. Settings > Security / Advanced Security: review and enable available Dependabot alerts, security updates, secret scanning and push protection. Enable private vulnerability reporting if available.
@@ -30,3 +30,5 @@ Migration remains blocked pending local privacy review, redistribution rights an
 ## Release gate
 
 Verify policy/configuration, run existing CI, confirm main and production remain unchanged. Repository-level settings require maintainer action; configuration on the development branch is not proof of active enforcement.
+
+Phase 8: retain public asset inventory and baseline security-header regression checks (including 404). Experimental hash-based CSP/prebuilt deployment discontinued at owner request; see docs/phase-8-security.md for historical findings. Strict script enforcement is not implemented.

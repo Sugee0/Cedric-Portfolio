@@ -1,14 +1,24 @@
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
-import { mkdir, readFile } from "node:fs/promises";
-import { scriptHashes } from "./csp-hashes.mjs";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 const require = createRequire(join(process.env.AUDIT_TOOLS, "package.json"));
 const playwright = require("playwright");
 const engine = process.argv[2] ?? "chromium";
 assert.ok(["chromium", "firefox", "webkit"].includes(engine), "Unsupported browser engine");
 const base = "http://127.0.0.1:3000";
-const manifest = JSON.parse(await readFile("audit-reports/csp-hashes.json", "utf8"));
+function assertSecurityHeaders(response) {
+  const headers = response.headers();
+  for (const [name, expected] of Object.entries({
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+  })) assert.equal(headers[name], expected);
+  assert.equal(headers["x-powered-by"], undefined);
+  assert.ok(headers["content-security-policy-report-only"]?.includes("default-src 'self'"));
+}
 const browser = await playwright[engine].launch();
 await mkdir("audit-reports/" + engine, { recursive: true });
 try {
@@ -17,25 +27,11 @@ try {
     const errors = [];
     const policyEvents = new Set();
     await page.exposeFunction("recordPolicyDirective", directive => { policyEvents.add(directive); });
-    await page.addInitScript(() => document.addEventListener("securitypolicyviolation", event => { void window.recordPolicyDirective(event.disposition + ":" + event.effectiveDirective); }));
+    await page.addInitScript(() => document.addEventListener("securitypolicyviolation", event => { if (event.disposition === "report") void window.recordPolicyDirective(event.effectiveDirective); }));
     page.on("pageerror", error => errors.push(error.message));
     try {
       const response = await page.goto(base);
-      const enforced = response.headers()["content-security-policy"];
-      assert.deepEqual(scriptHashes(await response.text()), manifest["index.html"], "Served homepage differs from trusted build");
-      for (const hash of manifest["index.html"]) assert.ok(enforced.includes(hash), "Missing homepage hash");
-      assert.equal(response.headers()["content-security-policy-report-only"], undefined);
-      assert.ok(enforced.includes("default-src 'self'"));
-      assert.ok(enforced.includes("script-src 'self' 'sha256-"));
-      assert.ok(!enforced.split(";").find(d => d.trim().startsWith("script-src ")).includes("unsafe-inline"));
-      for (const [name, expected] of Object.entries({
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "permissions-policy": "camera=(), microphone=(), geolocation=()"
-      })) assert.equal(response.headers()[name], expected);
-      assert.equal(response.headers()["x-powered-by"], undefined);
-      assert.ok(response.headers()["content-security-policy"]?.includes("frame-ancestors 'none'"));
+      assertSecurityHeaders(response);
       await page.locator("h1").waitFor();
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
@@ -155,18 +151,7 @@ try {
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.deepEqual(errors, []);
-      assert.deepEqual([...policyEvents], [], "Unexpected CSP violations under hash enforcement");
-      // Negative control: an unlisted inline script must not execute.
-      await page.evaluate(() => {
-        const script = document.createElement("script");
-        script.textContent = "window.__cspNegativeControl = true";
-        document.head.append(script);
-      });
-      await page.waitForFunction(() => window.__cspNegativeControl === undefined);
-      for (let i = 0; i < 50 && !policyEvents.has("enforce:script-src-elem"); i++) await new Promise(resolve => setTimeout(resolve, 20));
-      assert.ok(policyEvents.has("enforce:script-src-elem"), "Expected enforced violation from negative control");
-      assert.equal(await page.evaluate(() => window.__cspNegativeControl), undefined);
-      console.log("CSP HASH ENFORCEMENT " + engine + " " + width + ": trusted scripts matched, unlisted inline script blocked");
+      console.log("CSP REPORT-ONLY " + engine + " " + width + ": " + (Array.from(policyEvents).sort().join(", ") || "none observed"));
       console.log("PASS " + engine + " viewport " + width + ": layout, navigation, keyboard, anchors, assets, 3 PDF downloads, contact, normal and reduced motion");
     } catch (error) {
       console.error("FAIL", engine, "viewport", width, await page.evaluate(() => ({ hash: location.hash, scrollY, active: document.querySelector("nav [aria-current]")?.textContent, headerHeight: document.querySelector(".site-header")?.getBoundingClientRect().height, workTop: document.getElementById("work")?.getBoundingClientRect().top, contactTop: document.getElementById("contact")?.getBoundingClientRect().top })));
@@ -175,18 +160,11 @@ try {
     } finally { await page.close(); }
   }
   const errorPage = await browser.newPage();
-  const errorViolations = [];
-  await errorPage.exposeFunction("recordErrorCsp", directive => errorViolations.push(directive));
-  await errorPage.addInitScript(() => document.addEventListener("securitypolicyviolation", event => void window.recordErrorCsp(event.effectiveDirective)));
-  const missing = await errorPage.goto(base + "/phase8-not-found-test");
-  assert.equal(missing.status(), 404);
-  const errorPolicy = missing.headers()["content-security-policy"];
-  const errorHashes = scriptHashes(await missing.text());
-  assert.ok(errorHashes.length);
-  for (const hash of errorHashes) assert.ok(manifest["_not-found.html"].includes(hash) && errorPolicy.includes(hash), "404 script hash mismatch");
-  await errorPage.locator("body").waitFor();
-  await errorPage.waitForLoadState("load");
-  assert.deepEqual(errorViolations, []);
-  console.log("CSP 404 " + engine + ": trusted scripts matched");
-  await errorPage.close();
+  try {
+    const response = await errorPage.goto(base + "/phase8-not-found-test");
+    assert.equal(response.status(), 404);
+    assertSecurityHeaders(response);
+    await errorPage.locator("body").waitFor();
+    console.log("SECURITY 404 " + engine + ": baseline headers preserved");
+  } finally { await errorPage.close(); }
 } finally { await browser.close(); }

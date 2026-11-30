@@ -37,3 +37,7 @@ Vercel build 24257b1 failed after onBuildComplete with no trusted inline script 
 ## Actual CLI output correction
 
 User-provided Vercel CLI 68.0.0 output from repository root shows homepage in functions/index.prerender-fallback.html, matching static and function copies for 404 and 500 by size only, and one combined CSP route in version 3 config. Adapter now accepts explicit known fallback filenames and requires error-page hash inventory, checks paired error-page hash equality, accepts explicit output directory, and retains preview opt-in. Fixture models actual layout and rejects mismatched error copies. Actual hash values and live deployed behavior still require verification; runtime regeneration can differ from prerendered fallback. Do not promote.
+
+## Experiment closed — rollback
+
+Owner requested stopping the prebuilt CSP experiment after Windows symbolic-link packaging failure. Restore the baseline Next.js configuration, normal build command and CI workflow from 26fc105. Remove experimental hash-generation, manifest mutation and prebuilt scripts and their specific tests. Retain public asset inventory test, all functional browser scenarios and baseline header assertions on home and 404. Baseline report-only candidate permits inline scripts; strict script enforcement is not shipped. No WSL or local prebuilt deployment required; use ordinary Git previews. Main and production untouched. Historical sections above describe retired experiments, not active instructions.

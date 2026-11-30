@@ -7,6 +7,18 @@ const playwright = require("playwright");
 const engine = process.argv[2] ?? "chromium";
 assert.ok(["chromium", "firefox", "webkit"].includes(engine), "Unsupported browser engine");
 const base = "http://127.0.0.1:3000";
+function assertSecurityHeaders(response) {
+  const headers = response.headers();
+  for (const [name, expected] of Object.entries({
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+  })) assert.equal(headers[name], expected);
+  assert.equal(headers["x-powered-by"], undefined);
+  assert.ok(headers["content-security-policy-report-only"]?.includes("default-src 'self'"));
+}
 const browser = await playwright[engine].launch();
 await mkdir("audit-reports/" + engine, { recursive: true });
 try {
@@ -19,8 +31,7 @@ try {
     page.on("pageerror", error => errors.push(error.message));
     try {
       const response = await page.goto(base);
-      assert.ok(response.headers()["content-security-policy-report-only"]?.includes("default-src 'self'"));
-      assert.ok(response.headers()["content-security-policy"]?.includes("frame-ancestors 'none'"));
+      assertSecurityHeaders(response);
       await page.locator("h1").waitFor();
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
@@ -148,4 +159,12 @@ try {
       throw error;
     } finally { await page.close(); }
   }
+  const errorPage = await browser.newPage();
+  try {
+    const response = await errorPage.goto(base + "/phase8-not-found-test");
+    assert.equal(response.status(), 404);
+    assertSecurityHeaders(response);
+    await errorPage.locator("body").waitFor();
+    console.log("SECURITY 404 " + engine + ": baseline headers preserved");
+  } finally { await errorPage.close(); }
 } finally { await browser.close(); }

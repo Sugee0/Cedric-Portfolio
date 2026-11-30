@@ -30,3 +30,5 @@ Migration remains blocked pending local privacy review, redistribution rights an
 ## Release gate
 
 Verify policy/configuration, run existing CI, confirm main and production remain unchanged. Repository-level settings require maintainer action; configuration on the development branch is not proof of active enforcement.
+
+Phase 8: retain public asset inventory and baseline security-header regression checks (including 404). Experimental hash-based CSP/prebuilt deployment discontinued at owner request; see docs/phase-8-security.md for historical findings. Strict script enforcement is not implemented.

@@ -1,12 +1,14 @@
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
+import { scriptHashes, hashPolicy } from "./csp-hashes.mjs";
 import { join } from "node:path";
 const require = createRequire(join(process.env.AUDIT_TOOLS, "package.json"));
 const playwright = require("playwright");
 const engine = process.argv[2] ?? "chromium";
 assert.ok(["chromium", "firefox", "webkit"].includes(engine), "Unsupported browser engine");
 const base = "http://127.0.0.1:3000";
+const manifest = JSON.parse(await readFile("audit-reports/csp-hashes.json", "utf8"));
 const browser = await playwright[engine].launch();
 await mkdir("audit-reports/" + engine, { recursive: true });
 try {
@@ -15,12 +17,26 @@ try {
     const errors = [];
     const policyEvents = new Set();
     await page.exposeFunction("recordPolicyDirective", directive => { policyEvents.add(directive); });
-    await page.addInitScript(() => document.addEventListener("securitypolicyviolation", event => { if (event.disposition === "report") void window.recordPolicyDirective(event.effectiveDirective); }));
+    await page.addInitScript(() => document.addEventListener("securitypolicyviolation", event => { void window.recordPolicyDirective(event.disposition + ":" + event.effectiveDirective); }));
     page.on("pageerror", error => errors.push(error.message));
+    // CI-only response interception: exercise actual enforcement without changing deployed headers.
+    await page.route(base + "/", async route => {
+      const response = await route.fetch();
+      const html = await response.text();
+      const headers = response.headers();
+      const candidate = headers["content-security-policy-report-only"];
+      assert.deepEqual(scriptHashes(html), manifest["index.html"], "Served homepage differs from trusted build");
+      const policy = hashPolicy(candidate, manifest["index.html"]);
+      delete headers["content-security-policy-report-only"];
+      headers["content-security-policy"] = policy;
+      await route.fulfill({ response, headers });
+    });
     try {
       const response = await page.goto(base);
-      assert.ok(response.headers()["content-security-policy-report-only"]?.includes("default-src 'self'"));
-      assert.match(response.headers()["content-security-policy-report-only"], /(?:^|;\s*)script-src 'self';/);
+      const enforced = response.headers()["content-security-policy"];
+      assert.ok(enforced.includes("default-src 'self'"));
+      assert.ok(enforced.includes("script-src 'self' 'sha256-"));
+      assert.ok(!enforced.split(";").find(d => d.trim().startsWith("script-src ")).includes("unsafe-inline"));
       for (const [name, expected] of Object.entries({
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
@@ -148,7 +164,18 @@ try {
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.deepEqual(errors, []);
-      console.log("CSP REPORT-ONLY " + engine + " " + width + ": " + (Array.from(policyEvents).sort().join(", ") || "none observed"));
+      assert.deepEqual([...policyEvents], [], "Unexpected CSP violations under hash enforcement");
+      // Negative control: an unlisted inline script must not execute.
+      await page.evaluate(() => {
+        const script = document.createElement("script");
+        script.textContent = "window.__cspNegativeControl = true";
+        document.head.append(script);
+      });
+      await page.waitForFunction(() => window.__cspNegativeControl === undefined);
+      for (let i = 0; i < 50 && !policyEvents.has("enforce:script-src-elem"); i++) await new Promise(resolve => setTimeout(resolve, 20));
+      assert.ok(policyEvents.has("enforce:script-src-elem"), "Expected enforced violation from negative control");
+      assert.equal(await page.evaluate(() => window.__cspNegativeControl), undefined);
+      console.log("CSP HASH ENFORCEMENT " + engine + " " + width + ": trusted scripts matched, unlisted inline script blocked");
       console.log("PASS " + engine + " viewport " + width + ": layout, navigation, keyboard, anchors, assets, 3 PDF downloads, contact, normal and reduced motion");
     } catch (error) {
       console.error("FAIL", engine, "viewport", width, await page.evaluate(() => ({ hash: location.hash, scrollY, active: document.querySelector("nav [aria-current]")?.textContent, headerHeight: document.querySelector(".site-header")?.getBoundingClientRect().height, workTop: document.getElementById("work")?.getBoundingClientRect().top, contactTop: document.getElementById("contact")?.getBoundingClientRect().top })));

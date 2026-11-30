@@ -19,3 +19,9 @@ Active ruleset 28376750 verified; required check list empty, strict checking dis
 ## Release gate
 
 Run all tests and inspect CSP directive diagnostics (expected report-only violations are not functional failures). Verify preview headers, public assets, hydration and production unchanged. No additional dependencies.
+
+## Build-time hash proof of concept
+
+Baseline run 46381064212: all 21 scenarios passed, all 21 reported script-src-elem (deduplicated directive names); best-practices scores 96 on both devices, other scores 100. Four unit tests passed. The preview homepage included 14 inline script elements.
+
+The CI generator scans trusted .next/server/app HTML after build and writes route-specific hashes to audit-reports/csp-hashes.json. The browser harness compares actual homepage response hashes against the index.html manifest and intercepts only the local homepage response to enforce the candidate hash policy. Existing functionality tests run under that enforcement; a deliberate unlisted script is tested last and must be blocked with an enforced violation. No production or preview header is changed. Lighthouse still observes the existing report-only candidate on the unmodified local server, so its best-practices score may remain 96. This is a homepage experiment, not a deployable CSP mechanism. Error-page routing, real Vercel hash parity, cache behavior, toolbar, and robust parsing for arbitrary HTML remain outstanding. Do not hash untrusted request HTML or deploy a header assembled from a live response. No dependencies added.

@@ -28,6 +28,8 @@ jobs:
       - run: npm test
       - run: npm audit --audit-level=moderate
       - run: npm run build
+      - name: Generate trusted build script hashes
+        run: node audit/generate-csp-hashes.mjs
       - name: Install isolated browser audit tools
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-audit" --no-save --no-package-lock playwright@1.65.1 lighthouse@13.6.0

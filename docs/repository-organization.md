@@ -56,3 +56,7 @@ The 12 legacy files listed below are removed from the development tree only. Eve
 - `index.html`
 - `script.js`
 - `styles.css`
+
+## Academic review
+
+See [academic coursework review](academic-coursework-review.md) for evidence, privacy risks, LFS verification commands and transfer gates. Separation remains blocked pending verification and approval.

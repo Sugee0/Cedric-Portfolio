@@ -3,7 +3,7 @@ import type { Project } from "../content/portfolio";
 
 export default function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
-    <article className="project-card editorial-reveal flex min-w-0 flex-col gap-5 pt-6">
+    <article data-studio-surface="tilt" className="project-card editorial-reveal flex min-w-0 flex-col gap-5 pt-6">
       <a href={project.image} aria-label={`Open full-size screenshot of ${project.title}`} className={`project-preview ${project.previewClass} relative block overflow-hidden border border-border focus-visible:-outline-offset-4`}>
         <Image src={project.image} alt={project.alt} fill unoptimized className="object-contain" />
         <span aria-hidden="true" className="absolute bottom-2 right-2 rounded bg-background px-2 py-1 text-xs text-foreground">Full size ↗</span>

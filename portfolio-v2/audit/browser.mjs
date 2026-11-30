@@ -36,6 +36,8 @@ try {
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.equal(await page.locator(".hero-line").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.equal(await page.locator(".bento-projects article").count(), 2);
+      assert.equal(await page.locator(".tech-icon").count(), 4);
+      assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
       await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.hasAttribute("value"));
       assert.ok(await page.locator("progress.scroll-progress").evaluate(el => el.value < .01));
       assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
@@ -167,7 +169,28 @@ try {
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).opacity), "1");
       const normalDimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.ok(normalDimensions.actual <= normalDimensions.viewport + 1, JSON.stringify(normalDimensions));
+      if (width >= 1024 && await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)) {
+        const hero = page.locator(".hero");
+        await hero.hover({ position: { x: 90, y: 90 } });
+        await page.waitForFunction(() => document.querySelector(".hero")?.getAttribute("data-studio-active") === "true");
+        assert.ok(await hero.evaluate(el => el.style.getPropertyValue("--studio-x").endsWith("%")));
+        await hero.hover({ position: { x: 140, y: 110 } });
+        const card = page.locator(".project-card").first();
+        await card.scrollIntoViewIfNeeded();
+        await card.hover({ position: { x: 60, y: 60 } });
+        await page.waitForFunction(() => document.querySelector(".project-card")?.getAttribute("data-studio-active") === "true");
+        assert.ok(await card.evaluate(el => el.style.getPropertyValue("--studio-rx").endsWith("deg")));
+        await page.mouse.move(2, 2);
+        await page.waitForFunction(() => !document.querySelector("[data-studio-active]"));
+        const skill = page.locator(".stack-card").first();
+        await skill.hover();
+        assert.equal(await skill.locator(".tech-icon").evaluate(el => getComputedStyle(el).animationName), "studio-icon");
+      } else if (width < 1024) {
+        assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
+      }
       await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.waitForFunction(() => !document.querySelector("[data-studio-active]"));
+      assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.deepEqual(errors, []);
       console.log("CSP REPORT-ONLY " + engine + " " + width + ": " + (Array.from(policyEvents).sort().join(", ") || "none observed"));

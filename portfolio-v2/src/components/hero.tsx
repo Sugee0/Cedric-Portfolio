@@ -3,7 +3,8 @@ import { profile } from "../content/portfolio";
 
 export default function Hero() {
   return (
-    <section aria-label="Introduction" className="hero grid grid-cols-1 items-center gap-6 py-8 sm:py-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:py-20">
+    <section data-studio-surface="light" aria-label="Introduction" className="hero grid grid-cols-1 items-center gap-6 py-8 sm:py-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:py-20">
+      <div aria-hidden="true" className="studio-spotlight" />
       <div className="min-w-0">
         <p className="hero-role mb-3 font-mono text-sm sm:mb-5">{profile.role}</p>
         <h1 className="hero-name"><span className="hero-line">{profile.firstNames}</span><span className="surname">{profile.surname}.</span></h1>

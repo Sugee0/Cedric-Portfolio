@@ -3,6 +3,8 @@ import ProjectCard from "../components/project-card";
 import AcademicWork from "../components/academic-work";
 import Contact from "../components/contact";
 import Navigation from "./navigation";
+import StudioEffects from "../components/studio-effects";
+import TechIcon from "../components/tech-icon";
 
 import { projects, profile, skills } from "../content/portfolio";
 
@@ -14,6 +16,7 @@ export default function Home() {
       <a className="skip-link" href="#main">Skip to content</a>
       <div id="top" tabIndex={-1} />
       <Navigation />
+      <StudioEffects />
       <main id="main" tabIndex={-1} className={container}>
         <Hero />
         <div className="editorial-strip" aria-label="Areas of interest"><span>Software development</span><span aria-hidden="true">✳</span><span>Web development</span><span aria-hidden="true">✳</span><span>Creative design</span></div>
@@ -33,7 +36,7 @@ export default function Home() {
           <dl className="stack-grid mt-6">
             {skills.map(([category, tools], index) => (
               <div key={category} className="stack-card">
-                <dt className="font-semibold"><span aria-hidden="true" className="stack-index block">{String(index + 1).padStart(2, "0")} /</span>{category}</dt>
+                <dt className="font-semibold"><span className="tech-icon-row"><TechIcon index={index} /><span aria-hidden="true" className="stack-index">{String(index + 1).padStart(2, "0")} /</span></span>{category}</dt>
                 <dd className="stack-tools text-muted">{tools.split(", ").map(tool => <span key={tool}>{tool}</span>)}</dd>
               </div>
             ))}

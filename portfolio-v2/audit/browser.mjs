@@ -37,6 +37,9 @@ try {
       assert.equal(await page.locator(".hero-line").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.equal(await page.locator(".bento-projects article").count(), 2);
       assert.equal(await page.locator(".tech-icon").count(), 4);
+      assert.equal(await page.locator(".preview-window").count(), 2);
+      assert.equal(await page.locator(".hero-atmosphere span").first().evaluate(el => getComputedStyle(el).animationName), "none");
+      assert.equal(await page.locator(".editorial-rule").evaluate(el => getComputedStyle(el).animationName), "none");
       assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
       await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.hasAttribute("value"));
       assert.ok(await page.locator("progress.scroll-progress").evaluate(el => el.value < .01));
@@ -160,6 +163,7 @@ try {
         return { name: s.animationName, duration: parseFloat(s.animationDuration) };
       });
       assert.equal(motion.name, "editorial-enter");
+      assert.equal(await page.locator(".editorial-rule").evaluate(el => getComputedStyle(el).animationName), "studio-rule");
       assert.equal(await page.locator(".hero-line").evaluate(el => getComputedStyle(el).animationName), "studio-type");
       assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "portrait-orbit");
       assert.ok(motion.duration >= 0.5 && motion.duration <= 1);

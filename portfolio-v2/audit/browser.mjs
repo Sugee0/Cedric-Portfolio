@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
-import { scriptHashes, hashPolicy } from "./csp-hashes.mjs";
+import { scriptHashes } from "./csp-hashes.mjs";
 import { join } from "node:path";
 const require = createRequire(join(process.env.AUDIT_TOOLS, "package.json"));
 const playwright = require("playwright");
@@ -19,21 +19,12 @@ try {
     await page.exposeFunction("recordPolicyDirective", directive => { policyEvents.add(directive); });
     await page.addInitScript(() => document.addEventListener("securitypolicyviolation", event => { void window.recordPolicyDirective(event.disposition + ":" + event.effectiveDirective); }));
     page.on("pageerror", error => errors.push(error.message));
-    // CI-only response interception: exercise actual enforcement without changing deployed headers.
-    await page.route(base + "/", async route => {
-      const response = await route.fetch();
-      const html = await response.text();
-      const headers = response.headers();
-      const candidate = headers["content-security-policy-report-only"];
-      assert.deepEqual(scriptHashes(html), manifest["index.html"], "Served homepage differs from trusted build");
-      const policy = hashPolicy(candidate, manifest["index.html"]);
-      delete headers["content-security-policy-report-only"];
-      headers["content-security-policy"] = policy;
-      await route.fulfill({ response, headers });
-    });
     try {
       const response = await page.goto(base);
       const enforced = response.headers()["content-security-policy"];
+      assert.deepEqual(scriptHashes(await response.text()), manifest["index.html"], "Served homepage differs from trusted build");
+      for (const hash of manifest["index.html"]) assert.ok(enforced.includes(hash), "Missing homepage hash");
+      assert.equal(response.headers()["content-security-policy-report-only"], undefined);
       assert.ok(enforced.includes("default-src 'self'"));
       assert.ok(enforced.includes("script-src 'self' 'sha256-"));
       assert.ok(!enforced.split(";").find(d => d.trim().startsWith("script-src ")).includes("unsafe-inline"));
@@ -183,4 +174,19 @@ try {
       throw error;
     } finally { await page.close(); }
   }
+  const errorPage = await browser.newPage();
+  const errorViolations = [];
+  await errorPage.exposeFunction("recordErrorCsp", directive => errorViolations.push(directive));
+  await errorPage.addInitScript(() => document.addEventListener("securitypolicyviolation", event => void window.recordErrorCsp(event.effectiveDirective)));
+  const missing = await errorPage.goto(base + "/phase8-not-found-test");
+  assert.equal(missing.status(), 404);
+  const errorPolicy = missing.headers()["content-security-policy"];
+  const errorHashes = scriptHashes(await missing.text());
+  assert.ok(errorHashes.length);
+  for (const hash of errorHashes) assert.ok(manifest["_not-found.html"].includes(hash) && errorPolicy.includes(hash), "404 script hash mismatch");
+  await errorPage.locator("body").waitFor();
+  await errorPage.waitForLoadState("load");
+  assert.deepEqual(errorViolations, []);
+  console.log("CSP 404 " + engine + ": trusted scripts matched");
+  await errorPage.close();
 } finally { await browser.close(); }

@@ -126,7 +126,16 @@ try {
         assert.equal(await download.failure(), null);
         await download.delete();
       }
-      await page.getByText("Browse coursework", { exact: true }).click();
+      const academic = page.getByRole("region", { name: "Academic work", exact: true });
+      assert.equal(await academic.locator("details, summary").count(), 0, "Coursework must not be collapsed");
+      const midterms = academic.getByRole("region", { name: "Midterms", exact: true });
+      const finals = academic.getByRole("region", { name: "Finals", exact: true });
+      assert.equal(await midterms.getByRole("link").count(), 3);
+      assert.equal(await finals.getByRole("link").count(), 6);
+      for (const link of await academic.getByRole("link").all()) {
+        assert.ok(await link.isVisible(), "Coursework links must be visible without interaction");
+        assert.ok((await link.getAttribute("href")).startsWith("https://github.com/Sugee0/Cedric-Portfolio/tree/main/"));
+      }
       for (const summary of await page.getByText("Read case study", { exact: true }).all()) await summary.click();
       const dimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.ok(dimensions.actual <= dimensions.viewport + 1, JSON.stringify(dimensions));

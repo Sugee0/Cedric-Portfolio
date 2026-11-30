@@ -205,7 +205,6 @@ main h2 { font-weight: 700; letter-spacing: -.065em; }
 .stack-card dt { color: var(--color-accent); }
 .stack-card dd { overflow-wrap: anywhere; }
 .about-panel { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); }
-section[aria-labelledby="academic"] > details { border-radius: .9rem; }
 .editorial-resume { background: var(--color-lime); color: #101722; border-radius: 1.2rem; }
 .editorial-resume .editorial-kicker { color: #34481C; }
 .editorial-resume .hero-action { color: #F4F7FC; background: #101722; }
@@ -317,3 +316,26 @@ section[aria-labelledby="academic"] > details { border-radius: .9rem; }
 }
 
 .scroll-progress:not([value]) { visibility: hidden; }
+
+/* Academic work: always-visible, keyboard-friendly coursework cards. */
+.academic-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; align-items: start; }
+.academic-panel { min-width: 0; padding: clamp(1rem, 2vw, 1.5rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1.1rem; }
+.academic-panel-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.academic-panel-heading h3 { font-size: clamp(1.3rem, 2.5vw, 1.8rem); letter-spacing: -.04em; font-weight: 700; }
+.academic-count { font-family: var(--font-mono); font-size: .75rem; color: var(--color-lime); }
+.academic-list { display: grid; gap: .5rem; list-style: none; padding: 0; margin: 0; }
+.academic-link { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .7rem; min-height: 64px; padding: .75rem; background: var(--color-background); border: 1px solid var(--color-border); border-radius: .7rem; color: var(--color-foreground); }
+.academic-index { font-family: var(--font-mono); color: var(--color-accent); font-size: .72rem; }
+.academic-title { font-size: .92rem; font-weight: 600; overflow-wrap: anywhere; }
+.academic-arrow { color: var(--color-lime); font-size: 1rem; }
+.academic-link:is(:hover,:focus-visible) { border-color: var(--color-accent); }
+.academic-link:is(:hover,:focus-visible) .academic-title { text-decoration: underline; text-underline-offset: .2em; }
+@media (min-width: 48rem) {
+  .academic-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1.25rem; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .academic-link { transition: border-color .2s, background-color .2s; }
+  .academic-arrow { transition: transform .2s ease; }
+  .academic-link:hover { background: #18283D; }
+  .academic-link:hover .academic-arrow { transform: translate(2px,-2px); }
+}

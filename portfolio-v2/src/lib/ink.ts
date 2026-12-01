@@ -83,6 +83,7 @@ export function startInk(canvas: HTMLCanvasElement) {
   let lastPaint: Bounds | null = null;
   let surface: HTMLElement | null = null;
   let sample: Point | null = null;
+  let hover: Point | null = null;
   let frame = 0;
   let resizeNeeded = true;
   let nextColor = 0;
@@ -147,11 +148,21 @@ export function startInk(canvas: HTMLCanvasElement) {
       paintTrail(ctx, points, now);
       for (const point of points) include(point, trailRadius + gridStep);
     }
+    if (hover) {
+      const radius = 74;
+      const glow = ctx.createRadialGradient(hover.x, hover.y, 4, hover.x, hover.y, radius);
+      glow.addColorStop(0, "#ff986a80");
+      glow.addColorStop(.45, "#ffb96a52");
+      glow.addColorStop(1, "#ffb96a00");
+      ctx.fillStyle = glow;
+      ctx.fillRect(hover.x - radius, hover.y - radius, radius * 2, radius * 2);
+      include(hover, radius);
+    }
     for (const stamp of stamps) {
       paintStamp(ctx, stamp, now);
       include(stamp, 32);
     }
-    if (lastPaint) frame = requestAnimationFrame(paint);
+    if (points.length || stamps.length) frame = requestAnimationFrame(paint);
   }
 
   function schedule() {
@@ -165,6 +176,7 @@ export function startInk(canvas: HTMLCanvasElement) {
     const now = performance.now();
     const point = { x: event.clientX, y: event.clientY, time: now };
     sample = point;
+    hover = point;
     const previous = points.at(-1);
     if (!points.length || previous?.x !== point.x || previous?.y !== point.y) {
       points.push(point);
@@ -186,6 +198,7 @@ export function startInk(canvas: HTMLCanvasElement) {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     sample = null;
+    hover = null;
     points.length = 0;
     stamps.length = 0;
     erase();
@@ -198,6 +211,7 @@ export function startInk(canvas: HTMLCanvasElement) {
 
   const events = new AbortController();
   const passive = { passive: true, signal: events.signal };
+  document.addEventListener("pointerover", move, passive);
   document.addEventListener("pointermove", move, passive);
   document.addEventListener("click", stamp, passive);
   document.addEventListener("pointerout", leave, passive);

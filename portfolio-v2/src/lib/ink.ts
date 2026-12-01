@@ -3,33 +3,53 @@ type Stamp = Point & { color: number };
 type Bounds = { left: number; top: number; right: number; bottom: number };
 
 const inks = ["#354ccc", "#ed725d", "#e6ac19"];
-const trailLife = 240;
+const trailLife = 600;
+const gridStep = 8;
+const trailRadius = 70;
 const stampLife = 460;
 
 function paintTrail(ctx: CanvasRenderingContext2D, points: Point[], now: number) {
-  ctx.lineCap = "round";
-  for (let i = 1; i < points.length; i++) {
-    const from = points[i - 1];
-    const to = points[i];
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.hypot(dx, dy);
-    if (length < .4) continue;
-    const strength = Math.max(0, 1 - (now - from.time) / trailLife);
-    const spread = Math.min(4.5, 1.8 + length * .08);
-    const nx = -dy / length * spread;
-    const ny = dx / length * spread;
-    ctx.globalAlpha = .8 * strength;
-    for (let color = 0; color < inks.length; color++) {
-      const offset = color - 1;
-      ctx.strokeStyle = inks[color];
-      ctx.lineWidth = (color === 1 ? 2.2 : 1.7) * strength + .75;
-      ctx.beginPath();
-      ctx.moveTo(from.x + nx * offset, from.y + ny * offset);
-      ctx.lineTo(to.x + nx * offset, to.y + ny * offset);
-      ctx.stroke();
+  const columns = Math.ceil(ctx.canvas.clientWidth / gridStep);
+  const rows = Math.ceil(ctx.canvas.clientHeight / gridStep);
+  const cells = new Map<number, number>();
+
+  for (const point of points) {
+    const fade = 1 - (now - point.time) / trailLife;
+    const firstColumn = Math.max(0, Math.floor((point.x - trailRadius) / gridStep));
+    const lastColumn = Math.min(columns - 1, Math.floor((point.x + trailRadius) / gridStep));
+    const firstRow = Math.max(0, Math.floor((point.y - trailRadius) / gridStep));
+    const lastRow = Math.min(rows - 1, Math.floor((point.y + trailRadius) / gridStep));
+
+    for (let row = firstRow; row <= lastRow; row++) {
+      for (let column = firstColumn; column <= lastColumn; column++) {
+        const dx = (column + .5) * gridStep - point.x;
+        const dy = (row + .5) * gridStep - point.y;
+        const distance = Math.sqrt(dx * dx + dy * dy) / trailRadius;
+        if (distance >= 1) continue;
+        const intensity = fade * (1 - distance) ** 2;
+        const cell = row * columns + column;
+        if (intensity > (cells.get(cell) ?? .015)) cells.set(cell, intensity);
+      }
     }
   }
+
+  for (const [cell, intensity] of cells) {
+    const column = cell % columns;
+    const row = Math.floor(cell / columns);
+    const pattern = ((Math.imul(column + 1, 73856093) ^ Math.imul(row + 1, 19349663)) >>> 0) % 3;
+    ctx.globalAlpha = intensity * .8;
+    ctx.beginPath();
+    ctx.arc((column + .5) * gridStep, (row + .5) * gridStep, pattern === 2 ? 1 : 2.1, 0, Math.PI * 2);
+    if (pattern === 1) {
+      ctx.strokeStyle = inks[1];
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = pattern === 2 ? inks[2] : inks[0];
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 function paintStamp(ctx: CanvasRenderingContext2D, stamp: Stamp, now: number) {
@@ -125,13 +145,7 @@ export function startInk(canvas: HTMLCanvasElement) {
 
     if (points.length) {
       paintTrail(ctx, points, now);
-      const tip = points[points.length - 1];
-      ctx.globalAlpha = .75 * Math.max(0, 1 - (now - tip.time) / trailLife);
-      ctx.fillStyle = inks[0];
-      ctx.beginPath();
-      ctx.arc(tip.x + 3, tip.y + 3, 2, 0, Math.PI * 2);
-      ctx.fill();
-      for (const point of points) include(point, 9);
+      for (const point of points) include(point, trailRadius + gridStep);
     }
     for (const stamp of stamps) {
       paintStamp(ctx, stamp, now);
@@ -152,10 +166,9 @@ export function startInk(canvas: HTMLCanvasElement) {
     const point = { x: event.clientX, y: event.clientY, time: now };
     sample = point;
     const previous = points.at(-1);
-    if (!previous || now - previous.time > 100) points.length = 0;
     if (!points.length || previous?.x !== point.x || previous?.y !== point.y) {
       points.push(point);
-      if (points.length > 48) points.shift();
+      if (points.length > 20) points.shift();
     }
     schedule();
   }

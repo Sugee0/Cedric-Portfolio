@@ -182,9 +182,14 @@ try {
       await page.mouse.move(6, 147);
       await page.mouse.move(6, 174, { steps: 5 });
       await waitForInk(page, 0, 144, 40, true);
+      // After the movement trail expires, the hover glow should still be visible.
+      await page.waitForTimeout(750);
+      await waitForInk(page, 0, 144, 40, true);
+      await page.mouse.move(200, 174);
       await waitForInk(page, 0, 144, 40, false);
       await page.mouse.click(8, 220);
       await waitForInk(page, 0, 198, 45, true);
+      await page.mouse.move(200, 220);
       await waitForInk(page, 0, 198, 45, false);
 
       if (width >= 1024 && await page.evaluate(() => matchMedia("(hover: hover)").matches)) {

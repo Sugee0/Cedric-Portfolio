@@ -51,7 +51,7 @@ try {
       assert.equal(await page.locator(".bento-projects article").count(), 2);
       assert.equal(await page.locator(".tech-icon").count(), 4);
       assert.equal(await page.locator(".preview-window").count(), 2);
-      const ink = page.getByRole("button", { name: "Ink effects" });
+      const ink = page.getByRole("button", { name: /^Ink (on|off)$/ });
       assert.ok(await ink.isDisabled());
       assert.ok(await page.locator(".ink-canvas").isHidden());
       assert.equal(await page.locator(".surname").evaluate(el => getComputedStyle(el, "::after").animationName), "none");
@@ -173,6 +173,7 @@ try {
       await page.goto(base);
       await page.waitForFunction(() => document.documentElement.dataset.ink === "on");
       assert.equal(await ink.getAttribute("aria-pressed"), "true");
+      assert.equal(await ink.innerText(), "Ink on");
       assert.equal(await page.locator(".surname").evaluate(el => getComputedStyle(el, "::after").animationName), "ink-underline");
       const normalDimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.ok(normalDimensions.actual <= normalDimensions.viewport + 1, JSON.stringify(normalDimensions));
@@ -207,6 +208,7 @@ try {
       await page.reload();
       await page.waitForFunction(() => document.documentElement.dataset.ink === "off");
       assert.equal(await ink.getAttribute("aria-pressed"), "false");
+      assert.equal(await ink.innerText(), "Ink off");
       await ink.focus();
       await page.keyboard.press("Space");
       await page.locator(".ink-canvas").waitFor({ state: "visible" });

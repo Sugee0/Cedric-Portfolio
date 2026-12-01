@@ -255,3 +255,97 @@ footer { border-top: 1px solid var(--ink); }
   .ink-switch, .ink-switch::after { border: 1px solid ButtonText; }
   .press-button, .secondary-button { border-color: ButtonText; }
 }
+
+/* Paper, ink and proof marks */
+.hero-art { padding-top: 1rem; }
+.board-grid { background-size: 1.22rem 1.22rem; box-shadow: 4px 5px 0 #20241e25; }
+.hero-copy { position: relative; }
+.hero-role { color: var(--blue); }
+.work-section { border-top: 3px double var(--ink); }
+.project-preview { cursor: zoom-in; }
+.print-pin {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--coral);
+  border: 1px solid var(--ink);
+  box-shadow: 1px 1px 0 var(--ink);
+  pointer-events: none;
+}
+.project-copy details[open] dl {
+  padding: .85rem;
+  border-top: 1px dashed var(--color-border);
+  background: #f5efdf;
+  transform-origin: top;
+}
+.ink-toggle {
+  border: 1px solid var(--ink);
+  border-radius: .35rem;
+  padding-inline: .55rem;
+  background: var(--color-surface);
+}
+.ink-toggle[aria-pressed="true"] { background: #fff0b3; }
+.ink-toggle[disabled] { border-style: dashed; }
+
+.editorial-contact {
+  position: relative;
+  align-items: end;
+  background: #223b9e;
+  background-image: repeating-linear-gradient(135deg, #ffd34e 0 9px, transparent 9px 18px, #ff896f 18px 27px, transparent 27px 36px);
+  background-size: 100% 7px;
+  background-position: bottom;
+  background-repeat: no-repeat;
+}
+.postage {
+  display: inline-grid;
+  place-items: center;
+  width: 3.4rem;
+  aspect-ratio: 1;
+  margin-bottom: .75rem;
+  border: 3px dotted #223b9e;
+  background: var(--yellow);
+  transform: rotate(-8deg);
+}
+.postage .brand-flower { margin: 0; }
+.contact-confirmation { position: relative; }
+.copied-stamp {
+  position: absolute;
+  inset: -.3rem .15rem auto auto;
+  transform: rotate(-8deg);
+  padding: .18rem .45rem;
+  border: 2px solid currentColor;
+  border-radius: .25rem;
+  background: #223b9e;
+  color: #ffdb65;
+  font: 700 .75rem/1.2 var(--font-mono);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* Run the entrance once, independent of the ink toggle. */
+  .hero-line { animation: print-pass .55s cubic-bezier(.2,.8,.3,1) both; }
+  .surname { animation: print-pass .65s .13s cubic-bezier(.2,.8,.3,1) both; }
+  .print-board { animation: board-settle .72s .18s cubic-bezier(.2,.8,.3,1) both; }
+  .project-copy details[open] dl { animation: paper-unfold .28s ease-out both; }
+  .copied-stamp { animation: stamp-press .26s ease-out both; }
+  @keyframes print-pass {
+    from { clip-path: inset(0 100% -16% 0); translate: -.14em 0; }
+    to { clip-path: inset(-10% -5% -16% -5%); translate: 0 0; }
+  }
+  @keyframes board-settle {
+    from { translate: 0 14px; rotate: -3deg; opacity: .65; }
+    to { translate: 0 0; rotate: 0deg; opacity: 1; }
+  }
+  @keyframes paper-unfold {
+    from { opacity: .45; transform: perspective(480px) rotateX(-18deg) translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes stamp-press {
+    from { opacity: 0; transform: rotate(-12deg) scale(1.25); }
+    to { opacity: 1; transform: rotate(-8deg); }
+  }
+}

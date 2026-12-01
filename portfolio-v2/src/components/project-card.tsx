@@ -6,6 +6,7 @@ export default function ProjectCard({ project }: { project: Project }) {
     <article data-studio-surface="tilt" className="project-card">
       <a href={project.image} aria-label={`Open full-size screenshot of ${project.title}`} className={`project-preview ${project.previewClass}`}>
         <span className="screenshot-sheet">
+          <span className="print-pin" aria-hidden="true" />
           <span aria-hidden="true" className="preview-window"><i /><i /><i /></span>
           <span className="screenshot-image"><Image src={project.image} alt={project.alt} fill unoptimized className="object-contain" /></span>
         </span>

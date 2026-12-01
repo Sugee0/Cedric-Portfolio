@@ -51,10 +51,11 @@ export default function StudioEffects() {
 
   return (
     <>
-      <button type="button" className="ink-toggle" aria-label="Ink effects" aria-pressed={on} disabled={mode === "pending" || mode === "system"}
+      <button type="button" className="ink-toggle" aria-pressed={on} disabled={mode === "pending" || mode === "system"}
         title={mode === "system" ? "Ink effects are off for your system display preferences" : "Toggle ink effects"}
         onClick={toggleInk}>
-        <span className="ink-switch" aria-hidden="true" /> Ink
+        <span className="ink-switch" aria-hidden="true" />
+        <span>Ink {on ? "on" : "off"}</span>
       </button>
       <canvas width="1" height="1" ref={canvas} className="ink-canvas" aria-hidden="true" hidden={!on} />
     </>

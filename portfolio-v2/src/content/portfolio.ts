@@ -76,7 +76,7 @@ export const profile: Profile = {
   firstNames: "Cedric Joseph",
   surname: "Dela Cruz",
   role: "Computer Science student & aspiring software developer",
-  introduction: "I’m interested in software and web development, with a focus on building practical applications. My projects include a Python library catalog and a team sales dashboard.",
+  introduction: "I study computer science, write software, and clean messy data. Away from the keyboard, I draw.",
   about: [
     "I’m studying for a BS in Computer Science at City College of Angeles. What I enjoy most about coding is figuring out how to turn an idea into something someone can use.",
     "Outside the classroom, I draw by hand and make digital art.",

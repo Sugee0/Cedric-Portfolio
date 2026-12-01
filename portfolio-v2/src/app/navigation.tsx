@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import StudioEffects from "../components/studio-effects";
 
 const links = [
   { id: "work", label: "Work" },
@@ -72,8 +73,8 @@ export default function Navigation() {
 
   return (
     <header ref={header} className="site-header" data-compact={compact}>
-      <div className="site-header-inner mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <a href="#top" className="inline-flex min-h-11 items-center font-semibold" onClick={() => setOpen(false)}>Cedric<span className="text-accent">.</span></a>
+      <div className="site-header-inner page-shell">
+        <a href="#top" className="brand" onClick={() => setOpen(false)}><span className="brand-flower" aria-hidden="true" />Cedric<span className="brand-period">.</span></a>
         <button ref={toggle} type="button" className="nav-toggle" aria-expanded={open} aria-controls="site-navigation" aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(value => !value)}>
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             {open ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
@@ -84,6 +85,7 @@ export default function Navigation() {
             <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} className={id === "contact" ? "nav-contact" : undefined} onClick={() => { setOpen(false); document.getElementById(id)?.focus({ preventScroll: true }); }}>{label}</a>
           ))}
         </nav>
+        <StudioEffects />
       </div>
       <progress ref={progress} className="scroll-progress" max={1} aria-hidden="true" />
     </header>

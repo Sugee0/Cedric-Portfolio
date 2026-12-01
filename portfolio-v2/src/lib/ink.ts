@@ -1,0 +1,198 @@
+type Point = { x: number; y: number; time: number };
+type Stamp = Point & { color: number };
+type Bounds = { left: number; top: number; right: number; bottom: number };
+
+const inks = ["#354ccc", "#ed725d", "#e6ac19"];
+const trailLife = 240;
+const stampLife = 460;
+
+function paintTrail(ctx: CanvasRenderingContext2D, points: Point[], now: number) {
+  ctx.lineCap = "round";
+  for (let i = 1; i < points.length; i++) {
+    const from = points[i - 1];
+    const to = points[i];
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    if (length < .4) continue;
+    const strength = Math.max(0, 1 - (now - from.time) / trailLife);
+    const spread = Math.min(4.5, 1.8 + length * .08);
+    const nx = -dy / length * spread;
+    const ny = dx / length * spread;
+    ctx.globalAlpha = .8 * strength;
+    for (let color = 0; color < inks.length; color++) {
+      const offset = color - 1;
+      ctx.strokeStyle = inks[color];
+      ctx.lineWidth = (color === 1 ? 2.2 : 1.7) * strength + .75;
+      ctx.beginPath();
+      ctx.moveTo(from.x + nx * offset, from.y + ny * offset);
+      ctx.lineTo(to.x + nx * offset, to.y + ny * offset);
+      ctx.stroke();
+    }
+  }
+}
+
+function paintStamp(ctx: CanvasRenderingContext2D, stamp: Stamp, now: number) {
+  const progress = Math.min(1, (now - stamp.time) / stampLife);
+  const spread = 3 + 19 * (1 - (1 - progress) ** 3);
+  ctx.save();
+  ctx.translate(stamp.x, stamp.y);
+  ctx.rotate(stamp.color * .36 + progress * .2);
+  ctx.globalAlpha = 1 - progress ** 1.7;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 8; i++) {
+    ctx.rotate(Math.PI / 4);
+    ctx.strokeStyle = inks[(i + stamp.color) % inks.length];
+    ctx.lineWidth = i % 2 ? 2 : 3.5;
+    ctx.beginPath();
+    ctx.moveTo(0, spread);
+    ctx.lineTo(0, spread + (i % 2 ? 3 : 7) * (1 - progress));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+const surfaceProperties = ["--print-x", "--print-y", "--eye-x", "--eye-y", "--studio-rx", "--studio-ry"];
+
+// One viewport overlay serves the whole page. Keep native pointer and touch behavior.
+export function startInk(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return () => {};
+  const points: Point[] = [];
+  const stamps: Stamp[] = [];
+  let lastPaint: Bounds | null = null;
+  let surface: HTMLElement | null = null;
+  let sample: Point | null = null;
+  let frame = 0;
+  let resizeNeeded = true;
+  let nextColor = 0;
+
+  function releaseSurface() {
+    if (!surface) return;
+    delete surface.dataset.studioActive;
+    for (const prop of surfaceProperties) surface.style.removeProperty(prop);
+    surface = null;
+  }
+
+  function updateSurface() {
+    if (!surface || !sample) return;
+    const rect = surface.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const u = Math.max(-1, Math.min(1, (sample.x - rect.left) * 2 / rect.width - 1));
+    const v = Math.max(-1, Math.min(1, (sample.y - rect.top) * 2 / rect.height - 1));
+    if (surface.dataset.studioSurface === "print") {
+      surface.style.setProperty("--print-x", (u * 5).toFixed(2) + "px");
+      surface.style.setProperty("--print-y", (v * 4).toFixed(2) + "px");
+      surface.style.setProperty("--eye-x", (u * 3).toFixed(2) + "px");
+      surface.style.setProperty("--eye-y", (v * 2.5).toFixed(2) + "px");
+    } else {
+      surface.style.setProperty("--studio-rx", (-v * 3).toFixed(2) + "deg");
+      surface.style.setProperty("--studio-ry", (u * 4).toFixed(2) + "deg");
+    }
+    surface.dataset.studioActive = "true";
+    sample = null;
+  }
+
+  function erase() {
+    if (!lastPaint || !ctx) return;
+    ctx.clearRect(lastPaint.left, lastPaint.top, lastPaint.right - lastPaint.left, lastPaint.bottom - lastPaint.top);
+    lastPaint = null;
+  }
+
+  function include(point: Point, padding: number) {
+    if (!lastPaint) lastPaint = { left: point.x, top: point.y, right: point.x, bottom: point.y };
+    lastPaint.left = Math.min(lastPaint.left, point.x - padding);
+    lastPaint.top = Math.min(lastPaint.top, point.y - padding);
+    lastPaint.right = Math.max(lastPaint.right, point.x + padding);
+    lastPaint.bottom = Math.max(lastPaint.bottom, point.y + padding);
+  }
+
+  function paint() {
+    frame = 0;
+    if (!ctx) return;
+    const now = performance.now();
+    if (resizeNeeded) {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.ceil(canvas.clientWidth * ratio);
+      canvas.height = Math.ceil(canvas.clientHeight * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      resizeNeeded = false;
+    }
+    erase();
+    updateSurface();
+    while (points.length && now - points[0].time >= trailLife) points.shift();
+    while (stamps.length && now - stamps[0].time >= stampLife) stamps.shift();
+
+    if (points.length) {
+      paintTrail(ctx, points, now);
+      const tip = points[points.length - 1];
+      ctx.globalAlpha = .75 * Math.max(0, 1 - (now - tip.time) / trailLife);
+      ctx.fillStyle = inks[0];
+      ctx.beginPath();
+      ctx.arc(tip.x + 3, tip.y + 3, 2, 0, Math.PI * 2);
+      ctx.fill();
+      for (const point of points) include(point, 9);
+    }
+    for (const stamp of stamps) {
+      paintStamp(ctx, stamp, now);
+      include(stamp, 32);
+    }
+    if (lastPaint) frame = requestAnimationFrame(paint);
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+
+  function move(event: PointerEvent) {
+    if (!event.isPrimary || event.pointerType === "touch" || document.hidden) return;
+    const next = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-studio-surface]") : null;
+    if (next !== surface) { releaseSurface(); surface = next; }
+    const now = performance.now();
+    const point = { x: event.clientX, y: event.clientY, time: now };
+    sample = point;
+    const previous = points.at(-1);
+    if (!previous || now - previous.time > 100) points.length = 0;
+    if (!points.length || previous?.x !== point.x || previous?.y !== point.y) {
+      points.push(point);
+      if (points.length > 48) points.shift();
+    }
+    schedule();
+  }
+
+  function stamp(event: MouseEvent) {
+    if (!event.detail || event.button !== 0 || document.hidden) return;
+    if (event.target instanceof Element && event.target.closest(".ink-toggle")) return;
+    if (stamps.length >= 8) stamps.shift();
+    stamps.push({ x: event.clientX, y: event.clientY, time: performance.now(), color: nextColor });
+    nextColor = (nextColor + 1) % inks.length;
+    schedule();
+  }
+
+  function reset() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    sample = null;
+    points.length = 0;
+    stamps.length = 0;
+    erase();
+    releaseSurface();
+  }
+
+  function resize() { reset(); resizeNeeded = true; }
+  function leave(event: PointerEvent) { if (!event.relatedTarget) reset(); }
+  function visibility() { if (document.hidden) reset(); }
+
+  const events = new AbortController();
+  const passive = { passive: true, signal: events.signal };
+  document.addEventListener("pointermove", move, passive);
+  document.addEventListener("click", stamp, passive);
+  document.addEventListener("pointerout", leave, passive);
+  document.addEventListener("pointercancel", reset, passive);
+  document.addEventListener("visibilitychange", visibility, passive);
+  document.addEventListener("focusin", reset, passive);
+  window.addEventListener("blur", reset, passive);
+  window.addEventListener("scroll", reset, passive);
+  window.addEventListener("resize", resize, passive);
+  return () => { events.abort(); reset(); };
+}

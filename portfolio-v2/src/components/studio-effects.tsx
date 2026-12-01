@@ -1,73 +1,62 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { startInk } from "../lib/ink";
 
-// Decorative enhancement only: static content and native links remain usable without JS.
+const key = "cedric-portfolio-ink";
+const change = "portfolio-ink-change";
+const reducedMotion = "(prefers-reduced-motion: reduce)";
+const forcedColors = "(forced-colors: active)";
+type Mode = "pending" | "on" | "off" | "system";
+let tabPreference: "on" | "off" | null = null;
+
+function getMode(): Mode {
+  if (matchMedia(reducedMotion).matches || matchMedia(forcedColors).matches) return "system";
+  if (tabPreference) return tabPreference;
+  try { return localStorage.getItem(key) === "off" ? "off" : "on"; }
+  catch { return "on"; }
+}
+
+function subscribe(notify: () => void) {
+  const queries = [matchMedia(reducedMotion), matchMedia(forcedColors)];
+  for (const query of queries) query.addEventListener("change", notify);
+  window.addEventListener("storage", notify);
+  window.addEventListener(change, notify);
+  return () => {
+    for (const query of queries) query.removeEventListener("change", notify);
+    window.removeEventListener("storage", notify);
+    window.removeEventListener(change, notify);
+  };
+}
+
+const serverMode = (): Mode => "pending";
+
 export default function StudioEffects() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const mode = useSyncExternalStore(subscribe, getMode, serverMode);
+  const on = mode === "on";
+
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-    const surfaces = Array.from(document.querySelectorAll<HTMLElement>("[data-studio-surface]"));
-    let active: HTMLElement | null = null;
-    let frame = 0;
-    let x = 0;
-    let y = 0;
+    document.documentElement.dataset.ink = on ? "on" : "off";
+    const stop = on && canvas.current ? startInk(canvas.current) : undefined;
+    return () => { stop?.(); delete document.documentElement.dataset.ink; };
+  }, [on]);
 
-    function reset() {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = 0;
-      if (!active) return;
-      active.removeAttribute("data-studio-active");
-      for (const property of ["--studio-x", "--studio-y", "--studio-rx", "--studio-ry"]) active.style.removeProperty(property);
-      active = null;
-    }
+  function toggleInk() {
+    const next = on ? "off" : "on";
+    try { localStorage.setItem(key, next); tabPreference = null; }
+    catch { tabPreference = next; }
+    window.dispatchEvent(new Event(change));
+  }
 
-    function paint() {
-      frame = 0;
-      if (!active || !media.matches) return;
-      const bounds = active.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
-      const u = Math.max(0, Math.min(1, (x - bounds.left) / bounds.width));
-      const v = Math.max(0, Math.min(1, (y - bounds.top) / bounds.height));
-      active.style.setProperty("--studio-x", (u * 100).toFixed(2) + "%");
-      active.style.setProperty("--studio-y", (v * 100).toFixed(2) + "%");
-      active.style.setProperty("--studio-rx", ((.5 - v) * 4).toFixed(2) + "deg");
-      active.style.setProperty("--studio-ry", ((u - .5) * 4).toFixed(2) + "deg");
-      active.setAttribute("data-studio-active", "true");
-    }
-
-    function move(event: PointerEvent) {
-      if (!media.matches || event.pointerType !== "mouse") { reset(); return; }
-      const surface = event.currentTarget as HTMLElement;
-      if (active !== surface) { reset(); active = surface; }
-      x = event.clientX;
-      y = event.clientY;
-      if (!frame) frame = window.requestAnimationFrame(paint);
-    }
-
-    function visibility() { if (document.hidden) reset(); }
-    for (const surface of surfaces) {
-      surface.addEventListener("pointermove", move, { passive: true });
-      surface.addEventListener("pointerleave", reset);
-      surface.addEventListener("pointercancel", reset);
-      surface.addEventListener("focusin", reset);
-    }
-    media.addEventListener("change", reset);
-    window.addEventListener("blur", reset);
-    window.addEventListener("scroll", reset, { passive: true });
-    document.addEventListener("visibilitychange", visibility);
-    return () => {
-      reset();
-      for (const surface of surfaces) {
-        surface.removeEventListener("pointermove", move);
-        surface.removeEventListener("pointerleave", reset);
-        surface.removeEventListener("pointercancel", reset);
-        surface.removeEventListener("focusin", reset);
-      }
-      media.removeEventListener("change", reset);
-      window.removeEventListener("blur", reset);
-      window.removeEventListener("scroll", reset);
-      document.removeEventListener("visibilitychange", visibility);
-    };
-  }, []);
-  return null;
+  return (
+    <>
+      <button type="button" className="ink-toggle" aria-label="Ink effects" aria-pressed={on} disabled={mode === "pending" || mode === "system"}
+        title={mode === "system" ? "Ink effects are off for your system display preferences" : "Toggle ink effects"}
+        onClick={toggleInk}>
+        <span className="ink-switch" aria-hidden="true" /> Ink
+      </button>
+      <canvas width="1" height="1" ref={canvas} className="ink-canvas" aria-hidden="true" hidden={!on} />
+    </>
+  );
 }

@@ -19,6 +19,19 @@ function assertSecurityHeaders(response) {
   assert.equal(headers["x-powered-by"], undefined);
   assert.ok(headers["content-security-policy-report-only"]?.includes("default-src 'self'"));
 }
+// Read the overlay itself, so the drawing check works over any page background.
+async function waitForInk(page, x, y, size, visible) {
+  await page.waitForFunction(({ x, y, size, visible }) => {
+    const canvas = document.querySelector(".ink-canvas");
+    if (!canvas || !canvas.clientWidth) return false;
+    const ratio = canvas.width / canvas.clientWidth;
+    const data = canvas.getContext("2d").getImageData(
+      Math.floor(x * ratio), Math.floor(y * ratio),
+      Math.ceil(size * ratio), Math.ceil(size * ratio)
+    ).data;
+    return data.some((value, i) => i % 4 === 3 && value > 0) === visible;
+  }, { x, y, size, visible });
+}
 const browser = await playwright[engine].launch();
 await mkdir("audit-reports/" + engine, { recursive: true });
 try {
@@ -38,13 +51,13 @@ try {
       assert.equal(await page.locator(".bento-projects article").count(), 2);
       assert.equal(await page.locator(".tech-icon").count(), 4);
       assert.equal(await page.locator(".preview-window").count(), 2);
-      assert.equal(await page.locator(".hero-atmosphere span").first().evaluate(el => getComputedStyle(el).animationName), "none");
-      assert.equal(await page.locator(".editorial-rule").evaluate(el => getComputedStyle(el).animationName), "none");
-      assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
+      const ink = page.getByRole("button", { name: "Ink effects" });
+      assert.ok(await ink.isDisabled());
+      assert.ok(await page.locator(".ink-canvas").isHidden());
+      assert.equal(await page.locator(".surname").evaluate(el => getComputedStyle(el, "::after").animationName), "none");
       await page.waitForFunction(() => document.querySelector("progress.scroll-progress")?.hasAttribute("value"));
       assert.ok(await page.locator("progress.scroll-progress").evaluate(el => el.value < .01));
       assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
-      assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "none");
       await page.evaluate(() => document.fonts.ready);
       const portrait = await page.locator(".portrait-stage").boundingBox();
       assert.ok(portrait && portrait.width > 0);
@@ -131,7 +144,7 @@ try {
         assert.equal(await download.failure(), null);
         await download.delete();
       }
-      const academic = page.getByRole("region", { name: "Academic work", exact: true });
+      const academic = page.getByRole("region", { name: "Academic work.", exact: true });
       assert.equal(await academic.locator("details, summary").count(), 0, "Coursework must not be collapsed");
       const midterms = academic.getByRole("region", { name: "Midterms", exact: true });
       const finals = academic.getByRole("region", { name: "Finals", exact: true });
@@ -158,50 +171,49 @@ try {
       // Verify the progressive motion layer independently of the reduced-motion scenario.
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.goto(base);
-      const motion = await page.locator(".hero-name").evaluate(el => {
-        const s = getComputedStyle(el);
-        return { name: s.animationName, duration: parseFloat(s.animationDuration) };
-      });
-      assert.equal(motion.name, "editorial-enter");
-      assert.equal(await page.locator(".editorial-rule").evaluate(el => getComputedStyle(el).animationName), "studio-rule");
-      assert.equal(await page.locator(".hero-line").evaluate(el => getComputedStyle(el).animationName), "studio-type");
-      assert.equal(await page.locator(".portrait-stage").evaluate(el => getComputedStyle(el, "::before").animationName), "portrait-orbit");
-      assert.ok(motion.duration >= 0.5 && motion.duration <= 1);
-      await page.locator(".hero-name").evaluate(async el => {
-        await Promise.all(el.getAnimations().map(animation => animation.finished));
-      });
-      assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).opacity), "1");
+      await page.waitForFunction(() => document.documentElement.dataset.ink === "on");
+      assert.equal(await ink.getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator(".surname").evaluate(el => getComputedStyle(el, "::after").animationName), "ink-underline");
       const normalDimensions = await page.evaluate(() => ({ actual: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }));
       assert.ok(normalDimensions.actual <= normalDimensions.viewport + 1, JSON.stringify(normalDimensions));
-      if (width >= 1024 && await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)) {
+
+      // The page gutter is outside every interactive surface.
+      await page.mouse.move(6, 147);
+      await page.mouse.move(6, 174, { steps: 5 });
+      await waitForInk(page, 0, 144, 40, true);
+      await waitForInk(page, 0, 144, 40, false);
+      await page.mouse.click(8, 220);
+      await waitForInk(page, 0, 198, 45, true);
+      await waitForInk(page, 0, 198, 45, false);
+
+      if (width >= 1024 && await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
         const hero = page.locator(".hero");
         await hero.hover({ position: { x: 90, y: 90 } });
-        await page.waitForFunction(() => document.querySelector(".hero")?.getAttribute("data-studio-active") === "true");
-        assert.ok(await hero.evaluate(el => el.style.getPropertyValue("--studio-x").endsWith("%")));
-        await hero.hover({ position: { x: 140, y: 110 } });
+        await page.waitForFunction(() => document.querySelector(".hero")?.dataset.studioActive === "true");
+        assert.ok(await hero.evaluate(el => el.style.getPropertyValue("--eye-x").endsWith("px")));
         const card = page.locator(".project-card").first();
-        // Keep normal motion enabled, but finish the navigation scroll before testing pointer motion.
         await card.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         await page.mouse.move(2, 2);
         await card.hover({ position: { x: 60, y: 60 } });
-        const bounds = await card.boundingBox();
-        assert.ok(bounds);
-        await page.mouse.move(bounds.x + 75, bounds.y + 75);
-        await page.waitForFunction(() => document.querySelector(".project-card")?.getAttribute("data-studio-active") === "true");
+        await page.waitForFunction(() => document.querySelector(".project-card")?.dataset.studioActive === "true");
         assert.ok(await card.evaluate(el => el.style.getPropertyValue("--studio-rx").endsWith("deg")));
         await page.mouse.move(2, 2);
         await page.waitForFunction(() => !document.querySelector("[data-studio-active]"));
-        const skill = page.locator(".stack-card").first();
-        await skill.hover();
-        assert.equal(await skill.locator(".tech-icon").evaluate(el => getComputedStyle(el).animationName), "studio-icon");
-      } else if (width < 1024) {
-        assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
       }
+
+      await ink.click();
+      await page.locator(".ink-canvas").waitFor({ state: "hidden" });
+      await page.reload();
+      await page.waitForFunction(() => document.documentElement.dataset.ink === "off");
+      assert.equal(await ink.getAttribute("aria-pressed"), "false");
+      await ink.focus();
+      await page.keyboard.press("Space");
+      await page.locator(".ink-canvas").waitFor({ state: "visible" });
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.waitForFunction(() => !document.querySelector("[data-studio-active]"));
-      assert.equal(await page.locator(".studio-spotlight").evaluate(el => getComputedStyle(el).display), "none");
-      assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
+      await page.locator(".ink-canvas").waitFor({ state: "hidden" });
+      assert.ok(await ink.isDisabled());
+      assert.equal(await page.locator(".surname").evaluate(el => getComputedStyle(el, "::after").animationName), "none");
       assert.deepEqual(errors, []);
       console.log("CSP REPORT-ONLY " + engine + " " + width + ": " + (Array.from(policyEvents).sort().join(", ") || "none observed"));
       console.log("PASS " + engine + " viewport " + width + ": layout, navigation, keyboard, anchors, assets, 3 PDF downloads, contact, normal and reduced motion");
@@ -211,6 +223,16 @@ try {
       throw error;
     } finally { await page.close(); }
   }
+  const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "no-preference" });
+  try {
+    await touch.goto(base);
+    await touch.waitForFunction(() => document.documentElement.dataset.ink === "on");
+    await touch.touchscreen.tap(12, 210);
+    await waitForInk(touch, 0, 184, 55, true);
+    await waitForInk(touch, 0, 184, 55, false);
+    assert.equal(await touch.locator("[data-studio-active]").count(), 0);
+    console.log("PASS " + engine + ": touch stamp fades without activating hover");
+  } finally { await touch.close(); }
   const errorPage = await browser.newPage();
   try {
     const response = await errorPage.goto(base + "/phase8-not-found-test");

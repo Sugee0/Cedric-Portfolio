@@ -36,7 +36,7 @@ export default function Hero() {
         </div>
         <div className="art-caption">
           <span className="art-location">Philippines</span>
-          <span className="ink-hint"><span className="mouse-hint">Move to light up ink · click to stamp</span><span className="touch-hint">Tap to stamp</span></span>
+          <span className="ink-hint"><span className="mouse-hint">Hover to light up ink · click to stamp</span><span className="touch-hint">Tap to stamp</span></span>
         </div>
       </div>
     </section>

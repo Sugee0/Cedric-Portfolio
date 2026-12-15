@@ -3,12 +3,13 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { profile } from "../content/portfolio";
 
-const description = "I’m Cedric Dela Cruz, a Computer Science student at City College of Angeles. I built a Python library catalog and cleaned sales data for a team project in Power BI.";
+const description =
+  "I’m Cedric Dela Cruz, a Computer Science student at City College of Angeles. I built a Python library catalog and cleaned sales data for a team project in Power BI.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cedric-portfolio-v2.vercel.app"),
   alternates: { canonical: "/" },
-  title: `${profile.name} | Software & Web Development`,
+  title: `${profile.name} | Software Development & Data Analytics`,
   description,
   authors: [{ name: profile.name, url: profile.github }],
   openGraph: {
@@ -26,5 +27,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light" } catch {}`,
+          }}
+        />
+        {children}
+      </body>
+    </html>
+  );
 }

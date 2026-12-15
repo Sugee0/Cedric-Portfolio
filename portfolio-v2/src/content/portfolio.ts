@@ -40,7 +40,7 @@ export const projects: readonly Project[] = [
   },
   {
     title: "E-commerce Sales Dashboard",
-    stack: "SQL / Power BI",
+    stack: "SQL / Power Query / Power BI",
     description: "I cleaned the Olist sales data for our team’s Power BI dashboard.",
     image: "/analytics.webp",
     previewClass: "dashboard-preview",
@@ -76,7 +76,7 @@ export const profile: Profile = {
   firstNames: "Cedric Joseph",
   surname: "Dela Cruz",
   role: "Computer Science student at City College of Angeles",
-  introduction: "I build desktop apps in Python and work with data in SQL. For a class project, I helped my team turn nine CSV files into a sales dashboard.",
+  introduction: "I’m a Computer Science student at City College of Angeles. I build desktop apps in Python and work with data in SQL and Power BI.",
   about: [
     "I’m in my fourth year at City College of Angeles. I’m looking for an internship starting in January 2027.",
     "Outside of class, I sketch by hand and make digital art.",
@@ -88,5 +88,5 @@ export const skills: readonly LabelValue[] = [
   ["Web development", "HTML, CSS, JavaScript"],
   ["Programming", "Python"],
   ["Databases", "SQL, MySQL"],
-  ["Basic data tools", "Excel, Power BI"],
+  ["Data analysis", "Excel, Power BI"],
 ];

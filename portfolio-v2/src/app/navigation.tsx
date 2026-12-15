@@ -56,14 +56,16 @@ export default function Navigation() {
         toggle.current?.focus();
       }
     };
-    const outside = (event: PointerEvent) => {
+    const outside = (event: PointerEvent | FocusEvent) => {
       if (!header.current?.contains(event.target as Node)) setOpen(false);
     };
     document.addEventListener("keydown", dismiss);
     document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
     return () => {
       document.removeEventListener("keydown", dismiss);
       document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
     };
   }, [open]);
 

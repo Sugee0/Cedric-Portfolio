@@ -17,12 +17,11 @@ export default function Hero() {
           <a href="/Cedric_Dela_Cruz_Resume.pdf" download="Cedric_Dela_Cruz_Resume.pdf" className="inline-flex min-h-12 items-center justify-center gap-2 border border-current px-5 font-semibold hover:underline">Download Résumé <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <figure className="portrait-stage">
+      <div className="portrait-stage">
         <div className="portrait-frame">
           <Image src="/cedric.webp" width={600} height={600} unoptimized loading="eager" alt={`Portrait of ${profile.name}`} />
         </div>
-        <figcaption className="portrait-caption font-mono text-muted">FIG. 01 — DEVELOPER PORTRAIT</figcaption>
-      </figure>
+      </div>
     </section>
   );
 }

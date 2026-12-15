@@ -16,7 +16,6 @@ export default function Home() {
       <Navigation />
       <main id="main" tabIndex={-1} className={container}>
         <Hero />
-        <div className="editorial-strip" aria-label="Areas of interest"><span>Software development</span><span aria-hidden="true">✳</span><span>Web development</span><span aria-hidden="true">✳</span><span>Creative design</span></div>
         <section aria-labelledby="work" className="border-t border-border py-10 sm:py-14 lg:py-20">
           <p className="editorial-kicker">01 / Projects</p>
           <h2 id="work" tabIndex={-1} className="text-2xl font-semibold md:text-3xl">Selected work</h2>
@@ -46,7 +45,7 @@ export default function Home() {
         </section>
         <AcademicWork />
         <section aria-labelledby="resume" className="editorial-resume grid items-center gap-5 p-5 sm:grid-cols-[1fr_auto] sm:p-8 lg:p-10">
-          <div><p className="editorial-kicker">05 / Résumé</p><h2 id="resume" tabIndex={-1}>The full picture.</h2><p className="mt-3 max-w-prose">Download my résumé for a summary of my education, projects and technical skills.</p></div>
+          <div><p className="editorial-kicker">05 / PDF</p><h2 id="resume" tabIndex={-1}>Résumé</h2></div>
           <a href="/Cedric_Dela_Cruz_Resume.pdf" download="Cedric_Dela_Cruz_Resume.pdf" className="hero-action inline-flex min-h-12 items-center justify-center gap-2 px-5 font-semibold hover:underline">Download Résumé (PDF) <span aria-hidden="true">↓</span></a>
         </section>
         <Contact />

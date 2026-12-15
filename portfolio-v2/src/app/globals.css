@@ -56,10 +56,8 @@ body {
 .portrait-stage { width: min(60%, 11rem); justify-self: center; min-width: 0; margin: 0; }
 .portrait-frame { background: var(--color-accent); padding: .65rem; }
 .portrait-frame img { display: block; width: 100%; height: auto; filter: grayscale(1); }
-.portrait-caption { margin-top: .55rem; font-size: .65rem; letter-spacing: .08em; }
 main h2 { font-family: var(--font-editorial); font-weight: 400; font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: 1.05; letter-spacing: -.055em; }
 .editorial-kicker { font-family: var(--font-mono); font-size: .75rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--color-accent); margin-bottom: .8rem; }
-.editorial-strip { background: var(--color-lime); color: var(--color-foreground); display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.25rem; padding: .85rem 1rem; font-family: var(--font-mono); font-size: .72rem; font-weight: 600; text-align: center; }
 .project-card { border-top: 1px solid var(--color-border); }
 .project-preview { aspect-ratio: 16 / 10; }
 .library-preview { background: #141821; }
@@ -68,7 +66,7 @@ main h2 { font-family: var(--font-editorial); font-weight: 400; font-size: clamp
 .project-card h3 { font-family: var(--font-editorial); font-weight: 400; font-size: clamp(1.8rem, 3.5vw, 3.3rem); line-height: 1.08; }
 .editorial-resume { background: var(--color-lime); color: var(--color-foreground); }
 .editorial-contact { background: var(--color-accent); color: white; padding-inline: clamp(1rem, 4vw, 3.5rem); }
-.editorial-contact .editorial-kicker, .editorial-contact .contact-accent { color: var(--color-lime); }
+.editorial-contact .editorial-kicker { color: var(--color-lime); }
 .editorial-contact :focus-visible { outline-color: var(--color-lime); }
 .editorial-contact .contact-primary:focus-visible { outline-color: white; }
 .editorial-contact .contact-primary { background: var(--color-lime); color: var(--color-foreground); }

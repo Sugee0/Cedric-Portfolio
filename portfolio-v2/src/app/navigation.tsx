@@ -1,5 +1,6 @@
 "use client";
 
+import { Pointer, ThemeSwitch } from "../components/interactions";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
@@ -22,18 +23,39 @@ export default function Navigation() {
       frame = 0;
       setCompact(window.scrollY > 32);
       // Match the CSS anchor clearance, including after the header shrinks.
-      const clearance = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const offset = Math.max(clearance, (header.current?.getBoundingClientRect().height ?? 64) + 24) + 2;
+      const clearance =
+        parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop,
+        ) || 0;
+      const offset =
+        Math.max(
+          clearance,
+          (header.current?.getBoundingClientRect().height ?? 64) + 24,
+        ) + 2;
       let current = "";
       for (const { id } of links) {
-        if ((document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= offset) current = id;
+        if (
+          (document.getElementById(id)?.getBoundingClientRect().top ??
+            Infinity) <= offset
+        )
+          current = id;
       }
-      if (window.scrollY > 32 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) current = "contact";
+      if (
+        window.scrollY > 32 &&
+        window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 4
+      )
+        current = "contact";
       setActive(current);
     };
-    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
     const desktop = window.matchMedia("(min-width: 40rem)");
-    const resize = () => { if (desktop.matches) setOpen(false); schedule(); };
+    const resize = () => {
+      if (desktop.matches) setOpen(false);
+      schedule();
+    };
     update();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", resize);
@@ -69,18 +91,63 @@ export default function Navigation() {
 
   return (
     <header ref={header} className="site-header" data-compact={compact}>
-      <div className="site-header-inner mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <a href="#top" className="inline-flex min-h-11 items-center font-semibold" onClick={() => setOpen(false)}>Cedric<span className="text-accent">.</span></a>
-        <button ref={toggle} type="button" className="nav-toggle" aria-expanded={open} aria-controls="site-navigation" aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(value => !value)}>
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            {open ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+      <div className="site-header-inner wrap">
+        <a
+          href="#top"
+          className="inline-flex min-h-11 items-center font-semibold"
+          onClick={() => setOpen(false)}
+        >
+          Cedric<span className="text-accent">.dc</span>
+        </a>
+        <button
+          ref={toggle}
+          type="button"
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls="site-navigation"
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <svg
+            aria-hidden="true"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            {open ? (
+              <path d="m6 6 12 12M18 6 6 18" />
+            ) : (
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            )}
           </svg>
         </button>
-        <nav id="site-navigation" aria-label="Main navigation" className="site-navigation" data-open={open}>
+        <nav
+          id="site-navigation"
+          aria-label="Main navigation"
+          className="site-navigation"
+          data-open={open}
+        >
           {links.map(({ id, label }) => (
-            <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} className={id === "contact" ? "nav-contact" : undefined} onClick={() => { setOpen(false); document.getElementById(id)?.focus({ preventScroll: true }); }}>{label}</a>
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={active === id ? "location" : undefined}
+              className={id === "contact" ? "nav-contact" : undefined}
+              onClick={() => {
+                setOpen(false);
+                document.getElementById(id)?.focus({ preventScroll: true });
+              }}
+            >
+              {label}
+            </a>
           ))}
         </nav>
+        <ThemeSwitch />
+        <Pointer />
       </div>
     </header>
   );

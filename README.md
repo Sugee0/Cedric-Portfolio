@@ -21,6 +21,6 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). Edit [portfolio.ts](portfolio-v2/src/content/portfolio.ts) to change the project descriptions, skills or coursework links.
 
-[Development notes](portfolio-v2/README.md) · [Security](SECURITY.md) · [Releases](docs/release.md)
+[Development notes](portfolio-v2/README.md) · [Security](SECURITY.md)
 
 The photos, coursework and third-party data may have separate usage rights. This repo has no general license.

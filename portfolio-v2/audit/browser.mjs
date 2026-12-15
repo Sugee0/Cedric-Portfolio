@@ -34,7 +34,7 @@ try {
       assertSecurityHeaders(response);
       await page.locator("h1").waitFor();
       assert.equal(await page.locator(".hero-name").evaluate(el => getComputedStyle(el).animationName), "none");
-      assert.ok(await page.getByRole("heading", { name: "The full picture." }).count());
+      assert.ok(await page.getByRole("heading", { name: "Résumé", exact: true }).count());
       await page.evaluate(() => document.fonts.ready);
       const portrait = await page.locator(".portrait-stage").boundingBox();
       assert.ok(portrait && portrait.width > 0);

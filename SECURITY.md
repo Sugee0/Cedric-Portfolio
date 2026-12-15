@@ -19,5 +19,3 @@ Reports are reviewed on a best-effort basis; no fixed response time is guarantee
 - If a credential is exposed, revoke or rotate it first; deleting a file alone does not remove its history.
 - Report suspected academic data exposure privately. Academic migration is deferred pending privacy, rights and LFS verification.
 - The application's baseline CSP and response headers reduce selected browser risks but do not constitute a comprehensive security assessment.
-
-See [security governance](docs/security-governance.md) for repository controls and outstanding checks.

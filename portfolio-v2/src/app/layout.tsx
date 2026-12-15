@@ -3,15 +3,17 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { profile } from "../content/portfolio";
 
+const description = "I’m Cedric Dela Cruz, a Computer Science student at City College of Angeles. I built a Python library catalog and cleaned sales data for a team project in Power BI.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://cedric-portfolio-v2.vercel.app"),
   alternates: { canonical: "/" },
   title: `${profile.name} | Software & Web Development`,
-  description: "Computer Science student focused on software and web development. Explore Python projects, collaborative coursework and my résumé.",
+  description,
   authors: [{ name: profile.name, url: profile.github }],
   openGraph: {
     title: `${profile.name} | Portfolio`,
-    description: "Explore my software projects, technical skills and academic work.",
+    description,
     type: "website",
     url: "/",
     siteName: `${profile.name} | Portfolio`,
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: `${profile.name} | Portfolio`,
-    description: "Explore my software projects, technical skills and academic work.",
+    description,
   },
 };
 
